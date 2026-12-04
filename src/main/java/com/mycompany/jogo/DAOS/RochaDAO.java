@@ -106,11 +106,27 @@ public class RochaDAO {
                 Listarocha.add(rocha);
             }
             return Listarocha;
-                    
-            
-           
-         
-    
+
     }
+         public Rocha buscarPorId(int material) throws SQLException{
+    String sql = "SELECT nome_roc, tamanho, dureza, quantidade, valor FROM rocha WHERE material = ?";
+    Conexao conexao = new Conexao();
+
+    Connection connection =  conexao.conectar();
+    PreparedStatement stmt = connection.prepareStatement(sql);
+    stmt.setInt(1, material);
+
+    ResultSet rs = stmt.executeQuery();
+    if (rs.next()){
+        return new Rocha(
+            rs.getString("nome_roc"),
+            material,
+            rs.getDouble("tamanho"),
+            rs.getDouble("dureza"),
+            rs.getDouble("quantidade"),
+            rs.getDouble("valor"));
+    }
+    return null;   // nenhum minério com esse id
+}
 
 }

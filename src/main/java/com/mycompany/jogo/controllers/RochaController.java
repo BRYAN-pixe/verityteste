@@ -306,4 +306,12 @@ public void insDivinus(){
             System.out.println(e);
         } 
 }
+    public Rocha buscarPorId(int material){
+    try{
+        return dao.buscarPorId(material);
+    }catch(SQLException e) {
+        System.out.println(e);
+        return null;
+    }
+}
 }
