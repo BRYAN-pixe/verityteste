@@ -1,0 +1,132 @@
+.game-title {
+    -fx-font-family: 'Rajdhani';
+    -fx-font-size: 152px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #E4773F;
+}
+
+/* SUBTITULO */
+.game-subtitle {
+    -fx-font-family: 'Rajdhani';
+    -fx-font-size: 44px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #D0C3B8;
+    -fx-letter-spacing: 3px;
+}
+
+/* BOTOES */
+.menu-button {
+    -fx-background-color: #202B34;
+    -fx-text-fill: #F2E8DE;
+    -fx-font-family: 'Rajdhani';
+    -fx-font-size: 54px;
+    -fx-font-weight: bold;
+
+    -fx-min-width: 560px;
+    -fx-pref-height: 130px;
+
+    -fx-background-radius: 8px;
+    -fx-border-color: #9C542F;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 8px;
+
+    -fx-cursor: hand;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10px 25px;
+
+    -fx-effect: dropshadow(
+        gaussian,
+        rgba(0,0,0,0.45),
+        8, 0.2, 0, 3
+    );
+}
+
+/* EFEITO AO PASSAR O MOUSE */
+.menu-button:hover {
+    -fx-background-color: #B85B32;
+    -fx-text-fill: white;
+    -fx-border-color: #E88A52;
+    -fx-translate-x: 8px;
+}
+
+/* QUANDO CLICAR */
+.menu-button:pressed {
+    -fx-background-color: #813D24;
+    -fx-translate-x: 3px;
+}
+.forgeiro{
+    -fx-background-color: #E98952;
+    -fx-border-color: #263B59;
+    -fx-font-family: 'Rajdhani';
+    -fx-font-size: 105px;
+    -fx-font-weight: bold;
+    -fx-letter-spacing: 30px;
+    -fx-background-radius: 100px;
+    -fx-border-width: 3px;
+    -fx-border-radius: 100px;
+    -fx-pref-width: 1500px;
+    -fx-pref-height: 100px;
+    -fx-alignment: center;
+}
+.car{
+    -fx-font-family: 'Rajdhani';
+    -fx-font-size: 90px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-background-color: #263B59;
+    -fx-letter-spacing: 2px;
+    -fx-background-radius: 80px;
+    -fx-border-color: #E98952;
+    -fx-border-width: 2px;
+    -fx-border-radius: 80px;
+    -fx-pref-width: 350px;
+    -fx-pref-height: 70px;
+    -fx-alignment: center;
+}
+.classes{
+    -fx-border-color: #263B59;
+    -fx-border-width: 2px;
+    -fx-border-radius: 90px;
+    -fx-background-radius: 100px;
+    -fx-font-size: 35px;
+    -fx-font-weight: bold;
+    -fx-pref-width: 350px;
+    -fx-background-color: #F4EDE4;
+    -fx-text-fill: #263B59;
+}
+.nome{
+    -fx-background-color: #F4EDE4;
+    -fx-text-fill: #263B59;
+    -fx-prompt-text-fill: #8C8178;
+    -fx-border-color: #263B59;  
+    -fx-font-family: 'Rajdhani';
+    -fx-font-size: 35px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 80px;
+    -fx-border-width: 2px;
+    -fx-border-radius: 80px;
+    -fx-pref-width: 350px;
+    -fx-pref-height: 70px;
+    -fx-alignment: CENTER;
+}
+.gens{
+    -fx-border-color: #263B59;
+    -fx-border-width: 2px;
+    -fx-border-radius: 90px;
+    -fx-background-radius: 100px;
+    -fx-font-size: 35px;
+    -fx-font-weight: bold;
+    -fx-pref-width: 350px;
+    -fx-background-color: #F4EDE4;
+    -fx-text-fill: #263B59;
+}
+.salvar{
+    -fx-background-color: #202B34;
+    -fx-text-fill: #F2E8DE;
+    -fx-font-family: 'Rajdhani';
+    -fx-font-size: 54px;
+    -fx-font-weight: bold;
+    -fx-pref-width: 500px;
+    -fx-pref-height: 70px;
+} 
+

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+<?import java.net.URL?>
+<?import javafx.scene.image.*?>
+
+<VBox alignment="CENTER" spacing="0" style="-fx-background-image: url('/com/mycompany/jogo/satanas.png'); -fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;"
+      xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.jogo.PrimaryController">
+   
+         <stylesheets>
+    <URL value="@style.css"/>
+</stylesheets>
+
+<VBox spacing="22.0" alignment="TOP_CENTER">
+<Label text="Catalogo de minerios"
+ styleClass="game-title"/>
+</VBox>
+
+<HBox>
+    <VBox>
+        <Label text="Nome"/>
+    <Label text="Catalogo de minerios"/>
+    
+      <ImageView fx:id="imagem" fitHeight="120" preserveRatio="true" >
+              <image>
+                    <Image url="@/com/mycompany/jogo/pedra.png" />
+                </image>
+          </ImageView>
+          
+    </VBox>
+     <VBox>
+        <Label text="Descrição"/>
+    <Label text="Catalogo de minerios"/>
+    </VBox>
+       <VBox>
+        <Label text="Dureza"/>
+    <Label text="Catalogo de minerios"/>
+    </VBox> 
+    <VBox>
+        <Label text="Valor de Venda"/>
+    <Label text="Catalogo de minerios"/>
+    </VBox>
+</HBox>
+
+</VBox>
