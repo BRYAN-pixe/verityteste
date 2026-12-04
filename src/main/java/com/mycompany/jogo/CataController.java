@@ -32,7 +32,7 @@ public class CataController {
        Rocha rocha = controller1.buscarPorId(sele + 1);
 
     if (rocha == null) {          
-        sele = 1;
+        sele = 0;
         rocha = controller1.buscarPorId(1);
     }
     if (rocha == null) {          
@@ -41,7 +41,7 @@ public class CataController {
 
     sele++;
     nome.setText(rocha.getNome_roc());
-    val.setText(String.format(Locale.forLanguageTag("pt-BR"), "Valor de venda: R$ %.2f por kg", rocha.getValor()));
+    val.setText(String.format(Locale.forLanguageTag("pt-BR"), "R$ %.2f por kg", rocha.getValor()));
     dur.setText("Dureza: " + (int) rocha.getDureza());
     des.setText(descricaoPorId(sele));
     if(sele == 2){
@@ -113,7 +113,7 @@ public class CataController {
 
     sele--;
     nome.setText(rocha.getNome_roc());
-    val.setText(String.format(Locale.forLanguageTag("pt-BR"), "Valor de venda: R$ %.2f por kg", rocha.getValor()));
+    val.setText(String.format(Locale.forLanguageTag("pt-BR"), "R$ %.2f por kg", rocha.getValor()));
     dur.setText("Dureza: " + (int) rocha.getDureza());
     des.setText(descricaoPorId(sele));
     if(sele == 2){
@@ -175,8 +175,8 @@ public class CataController {
 
  @FXML private String descricaoPorId(int id) {
     switch (id) {
-        case 1:  return "Rocha comum, encontrada em qualquer parede da caverna. Macia e fácil de quebrar.";
-        case 2:  return "Metal resistente e abundante, base de ferramentas e armaduras simples.";
+        case 1:  return "Água mole pedra dura, tanto bate até que fura.";
+        case 2:  return "Metal inicial de todo forgeiro, comum e eficaz, perfeito para qualquer aventura";
         case 3:  return "Metal brilhante e valioso, bom condutor, muito usado em joias.";
         case 4:  return "Metal precioso e macio, de brilho dourado, muito cobiçado pelos comerciantes.";
         case 5:  return "Metal raro e pesado que quase não enferruja. Vale mais que o ouro.";

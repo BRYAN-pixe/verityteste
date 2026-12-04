@@ -128,5 +128,61 @@
     -fx-font-weight: bold;
     -fx-pref-width: 500px;
     -fx-pref-height: 70px;
-} 
+}
+/* ===== CATALOGO DE MINERIOS ===== */
+.cat-title {
+    -fx-font-family: 'Rajdhani';
+    -fx-font-size: 90px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #E4773F;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 8, 0.3, 0, 3);
+}
+.cat-table {
+    -fx-background-color: rgba(32, 43, 52, 0.92);
+    -fx-background-radius: 12px;
+    -fx-border-color: #9C542F;
+    -fx-border-width: 2px;
+    -fx-border-radius: 12px;
+}
+.cat-col {
+    -fx-padding: 20px;
+    -fx-border-color: #9C542F;
+    -fx-border-width: 0 1.5px 0 0;
+}
+.cat-header {
+    -fx-font-family: 'Rajdhani';
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #E88A52;
+    -fx-border-color: #9C542F;
+    -fx-border-width: 0 0 2px 0;
+    -fx-padding: 0 0 10px 0;
+}
+.cat-value {
+    -fx-font-family: 'Rajdhani';
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F2E8DE;
+}
+.cat-button {
+    -fx-background-color: #202B34;
+    -fx-text-fill: #F2E8DE;
+    -fx-font-family: 'Rajdhani';
+    -fx-font-size: 40px;
+    -fx-font-weight: bold;
+    -fx-pref-width: 300px;
+    -fx-pref-height: 70px;
+    -fx-background-radius: 8px;
+    -fx-border-color: #9C542F;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 8px;
+    -fx-cursor: hand;
+}
+.cat-button:hover {
+    -fx-background-color: #B85B32;
+    -fx-text-fill: white;
+}
+.cat-button:pressed {
+    -fx-background-color: #813D24;
+}
 
