@@ -5,7 +5,6 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.geometry.Insets?>
 <?import java.net.URL?>
-<?import javafx.scene.image.*?>
 
 <VBox alignment="CENTER" spacing="0" style="-fx-background-image: url('/com/mycompany/jogo/satanas.png'); -fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;"
       xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.jogo.CataController">
@@ -15,49 +14,10 @@
 </stylesheets>
 
 
-    <padding>
-        <Insets top="30.0" right="30.0" bottom="30.0" left="30.0"/>
-    </padding>
+    <Label text="equipamentos"
+           styleClass="game-title"/>
 
-
-    <Label text="CATÁLOGO DE EQUIPAMENTOS" styleClass="cat-title"/>
-
-    <!-- TABELA -->
-    <HBox alignment="CENTER" styleClass="cat-table" prefHeight="320.0" maxWidth="-Infinity">
-
-        <VBox alignment="TOP_CENTER" spacing="12.0" prefWidth="280.0" styleClass="cat-col">
-            <Label text="NOME" styleClass="cat-header" maxWidth="Infinity" alignment="CENTER"/>
-            <Label fx:id="nome_e" text="Pedra" styleClass="cat-value"/>
-            <ImageView fx:id="imagem_e" fitHeight="160.0" preserveRatio="true">
-                <image>
-                    <Image url="@/com/mycompany/jogo/imagens/Picareta.png"/>
-                </image>
-            </ImageView>
-        </VBox>
-
-        <VBox alignment="TOP_CENTER" spacing="12.0" prefWidth="450.0" styleClass="cat-col">
-            <Label text="DESCRIÇÃO" styleClass="cat-header" maxWidth="Infinity" alignment="CENTER"/>
-            <Label fx:id="des_e" text="—" styleClass="cat-value" wrapText="true" textAlignment="CENTER"/>
-        </VBox>
-
-        <VBox alignment="TOP_CENTER" spacing="12.0" prefWidth="300.0" styleClass="cat-col">
-            <Label text="CAPACIDADE" styleClass="cat-header" maxWidth="Infinity" alignment="CENTER"/>
-            <Label fx:id="cap" text="—" styleClass="cat-value"  wrapText="true" />
-        </VBox>
-
-        <VBox alignment="TOP_CENTER" spacing="12.0" prefWidth="300.0" styleClass="cat-col"
-              style="-fx-border-width: 0;">
-            <Label text="VALOR DE COMPRA" styleClass="cat-header" maxWidth="Infinity" alignment="CENTER"/>
-            <Label fx:id="val_e" text="—" styleClass="cat-value"  wrapText="true" />
-        </VBox>
-
-    </HBox>
-
-   <HBox spacing="120" >
-       <Button text="sair" onAction="#sair" styleClass="cat-button"/>
-    <HBox alignment="CENTER" spacing="40.0">
-        <Button text="VOLTAR" onAction="#voltar2" styleClass="cat-button"/>
-        <Button text="AVANÇAR" onAction="#avansar2" styleClass="cat-button"/>
-    </HBox>
-   </HBox>
+      <padding>
+      <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+   </padding>
 </VBox>
