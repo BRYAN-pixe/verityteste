@@ -23,8 +23,21 @@ public class CataController {
     @FXML private Label dur;
     @FXML private Label des;
     @FXML private ImageView imagem;
+    @FXML private Label nome_e;
+    @FXML private Label val_e;
+    @FXML private Label cap;
+    @FXML private Label des_e;
+    @FXML private ImageView imagem_e;
     private int sele = 1;
+    private int ord = 0;
     RochaController controller1 = new RochaController();
+    
+    @FXML private void sair() throws IOException{
+    App.setRoot("inicio");
+    }
+       @FXML private void teste() throws IOException{
+    App.setRoot("mines");
+    }
     
     @FXML private void avansar(){
         
@@ -44,58 +57,8 @@ public class CataController {
     val.setText(String.format(Locale.forLanguageTag("pt-BR"), "R$ %.2f por kg", rocha.getValor()));
     dur.setText("Dureza: " + (int) rocha.getDureza());
     des.setText(descricaoPorId(sele));
-    if(sele == 2){
     imagem.setImage(new Image(
-            getClass().getResource("ferro.png").toExternalForm()));
-    }else if(sele == 3){
-        imagem.setImage(new Image(
-            getClass().getResource("prata.png").toExternalForm()));
-    }  else if(sele == 4){
-        imagem.setImage(new Image(
-            getClass().getResource("ouro.png").toExternalForm()));
-    }  else if(sele == 5){
-        imagem.setImage(new Image(
-            getClass().getResource("platina.png").toExternalForm()));
-    }  else if(sele == 6){
-        imagem.setImage(new Image(
-            getClass().getResource("rubi.png").toExternalForm()));
-    }  else if(sele == 7){
-        imagem.setImage(new Image(
-            getClass().getResource("geloide.png").toExternalForm()));
-    }   else if(sele == 8){
-        imagem.setImage(new Image(
-            getClass().getResource("esmeralda.png").toExternalForm()));
-    } else if(sele == 9){
-        imagem.setImage(new Image(
-            getClass().getResource("vulcanite.png").toExternalForm()));
-    }  else if(sele == 10){
-        imagem.setImage(new Image(
-            getClass().getResource("organilite.png").toExternalForm()));
-    }  else if(sele == 11){
-        imagem.setImage(new Image(
-            getClass().getResource("foxurus.png").toExternalForm()));
-    }  else if(sele == 12){
-        imagem.setImage(new Image(
-            getClass().getResource("raionita.png").toExternalForm()));
-    }  else if(sele == 13){
-        imagem.setImage(new Image(
-            getClass().getResource("diamante.png").toExternalForm()));
-    }  else if(sele == 14){
-        imagem.setImage(new Image(
-            getClass().getResource("aurios.png").toExternalForm()));
-    }  else if(sele == 15){
-        imagem.setImage(new Image(
-            getClass().getResource("lavita.png").toExternalForm()));
-    }  else if(sele == 16){
-        imagem.setImage(new Image(
-            getClass().getResource("magnetar.png").toExternalForm()));
-    }  else if(sele == 17){
-        imagem.setImage(new Image(
-            getClass().getResource("divinus.png").toExternalForm()));
-    }  else{
-        imagem.setImage(new Image(
-            getClass().getResource("pedra.png").toExternalForm()));
-    }
+            getClass().getResource("imagens/"+rocha.getNome_roc()+".png").toExternalForm()));
 }
     
     @FXML private void voltar(){
@@ -110,65 +73,26 @@ public class CataController {
     if (rocha == null) {          
         return;
     }
-
-    sele--;
+if(sele == 1){
+    
+    sele = 17;
+    nome.setText(controller1.buscarPorId(sele).getNome_roc());
+    val.setText(String.format(Locale.forLanguageTag("pt-BR"), "R$ %.2f por kg", controller1.buscarPorId(sele).getValor()));
+    dur.setText("Dureza: " + (int)  controller1.buscarPorId(sele).getDureza());
+    des.setText(descricaoPorId(sele));
+    imagem.setImage(new Image(
+            getClass().getResource("imagens/"+controller1.buscarPorId(sele).getNome_roc()+".png").toExternalForm()));
+        
+}else{sele--;
+    
+    
     nome.setText(rocha.getNome_roc());
     val.setText(String.format(Locale.forLanguageTag("pt-BR"), "R$ %.2f por kg", rocha.getValor()));
     dur.setText("Dureza: " + (int) rocha.getDureza());
     des.setText(descricaoPorId(sele));
-    if(sele == 2){
     imagem.setImage(new Image(
-            getClass().getResource("ferro.png").toExternalForm()));
-    }else if(sele == 3){
-        imagem.setImage(new Image(
-            getClass().getResource("prata.png").toExternalForm()));
-    }  else if(sele == 4){
-        imagem.setImage(new Image(
-            getClass().getResource("ouro.png").toExternalForm()));
-    }  else if(sele == 5){
-        imagem.setImage(new Image(
-            getClass().getResource("platina.png").toExternalForm()));
-    }  else if(sele == 6){
-        imagem.setImage(new Image(
-            getClass().getResource("rubi.png").toExternalForm()));
-    }  else if(sele == 7){
-        imagem.setImage(new Image(
-            getClass().getResource("geloide.png").toExternalForm()));
-    }   else if(sele == 8){
-        imagem.setImage(new Image(
-            getClass().getResource("esmeralda.png").toExternalForm()));
-    } else if(sele == 9){
-        imagem.setImage(new Image(
-            getClass().getResource("vulcanite.png").toExternalForm()));
-    }  else if(sele == 10){
-        imagem.setImage(new Image(
-            getClass().getResource("organilite.png").toExternalForm()));
-    }  else if(sele == 11){
-        imagem.setImage(new Image(
-            getClass().getResource("foxurus.png").toExternalForm()));
-    }  else if(sele == 12){
-        imagem.setImage(new Image(
-            getClass().getResource("raionita.png").toExternalForm()));
-    }  else if(sele == 13){
-        imagem.setImage(new Image(
-            getClass().getResource("diamante.png").toExternalForm()));
-    }  else if(sele == 14){
-        imagem.setImage(new Image(
-            getClass().getResource("aurios.png").toExternalForm()));
-    }  else if(sele == 15){
-        imagem.setImage(new Image(
-            getClass().getResource("lavita.png").toExternalForm()));
-    }  else if(sele == 16){
-        imagem.setImage(new Image(
-            getClass().getResource("magnetar.png").toExternalForm()));
-    }  else if(sele == 17){
-        imagem.setImage(new Image(
-            getClass().getResource("divinus.png").toExternalForm()));
-    }  else{
-        imagem.setImage(new Image(
-            getClass().getResource("pedra.png").toExternalForm()));
-    }
-        
+            getClass().getResource("imagens/"+rocha.getNome_roc()+".png").toExternalForm()));
+        }
     }
     
     
@@ -195,4 +119,72 @@ public class CataController {
         default: return "Sem descrição.";
     }
 }
+ @FXML private void avansar2(){
+     ord++;
+     if(ord == 0){
+ nome_e.setText("picareta");
+ des_e.setText("a picareta é o item ultilizado para minerar os minerios");
+ cap.setText("pode minerar rochas com dureza até a sua capacidade + 1");
+ val_e.setText("seu valor de compra é igual a seu material * 2,5");
+ imagem_e.setImage(new Image(
+            getClass().getResource("imagens/picareta.png").toExternalForm()));
+ }else if(ord == 1){
+  nome_e.setText("machado");
+ des_e.setText("o machado é o item ultilizado para coletar madeiras");
+ cap.setText("corta mais rapido quanto melhor o seu material");
+ val_e.setText("seu valor de compra é igual a seu material * 2,5");
+ imagem_e.setImage(new Image(
+            getClass().getResource("imagens/machado.png").toExternalForm()));
+ }else if(ord == 2){
+  nome_e.setText("pá");
+ des_e.setText("a pá é o item para as escavações");
+ cap.setText("cava mais rapido quanto melhor o seu material");
+ val_e.setText("seu valor de compra é igual a seu material * 1,5");
+ imagem_e.setImage(new Image(
+            getClass().getResource("imagens/pa.png").toExternalForm()));
+ }else{
+ ord = 0;
+  nome_e.setText("picareta");
+ des_e.setText("a picareta é o item ultilizado para minerar os minerios");
+ cap.setText("pode minerar rochas com dureza até a sua capacidade + 1");
+ val_e.setText("seu valor de compra é igual a seu material * 2,5");
+ imagem_e.setImage(new Image(
+            getClass().getResource("imagens/picareta.png").toExternalForm()));
+ }
+ }
+ 
+ @FXML private void voltar2(){
+     ord--;
+     if(ord == 0){
+ nome_e.setText("picareta");
+ des_e.setText("a picareta é o item ultilizado para minerar os minerios");
+ cap.setText("pode minerar rochas com dureza até a sua capacidade + 1");
+ val_e.setText("seu valor de compra é igual a seu material * 2,5");
+ imagem_e.setImage(new Image(
+            getClass().getResource("imagens/picareta.png").toExternalForm()));
+ }else if(ord == 1){
+  nome_e.setText("machado");
+ des_e.setText("o machado é o item ultilizado para coletar madeiras");
+ cap.setText("corta mais rapido quanto melhor o seu material");
+ val_e.setText("seu valor de compra é igual a seu material * 2,5");
+ imagem_e.setImage(new Image(
+            getClass().getResource("imagens/machado.png").toExternalForm()));
+ }else if(ord == 2){
+  nome_e.setText("pá");
+ des_e.setText("a pá é o item para as escavações");
+ cap.setText("cava mais rapido quanto melhor o seu material");
+ val_e.setText("seu valor de compra é igual a seu material * 1,5");
+ imagem_e.setImage(new Image(
+            getClass().getResource("imagens/pa.png").toExternalForm()));
+ }else{
+ ord = 2;
+  nome_e.setText("pá");
+ des_e.setText("a pá é o item para as escavações");
+ cap.setText("cava mais rapido quanto melhor o seu material");
+ val_e.setText("seu valor de compra é igual a seu material * 1,5");
+ imagem_e.setImage(new Image(
+            getClass().getResource("imagens/pa.png").toExternalForm()));
+ }
+ }
+ 
 }
