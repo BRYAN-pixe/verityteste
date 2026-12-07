@@ -2,59 +2,48 @@
 
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
 <?import javafx.geometry.Insets?>
 <?import java.net.URL?>
 
-<VBox alignment="CENTER" spacing="15.0" style="-fx-background-image: url('/com/mycompany/jogo/satanas.png'); -fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;"
-      xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.jogo.CaveController">
+<VBox alignment="TOP_CENTER" spacing="25.0"
+      style="-fx-background-image: url('/com/mycompany/jogo/imagens/satanas.png'); -fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;"
+      xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.mycompany.jogo.CaveController">
 
     <stylesheets>
         <URL value="@style.css"/>
     </stylesheets>
 
-    <Label text="MINERAR" style="-fx-font-size: 48px; -fx-font-weight: bold; -fx-text-fill: #E4773F;"/>
+    <padding>
+        <Insets top="30.0" right="30.0" bottom="30.0" left="30.0"/>
+    </padding>
 
-    <!-- ESCOLHA DO MINÉRIO -->
-    <VBox fx:id="painelEscolha" alignment="CENTER" spacing="12.0" maxWidth="560.0">
-        <Label fx:id="lblDisponiveis" wrapText="true"
-               style="-fx-font-size: 16px; -fx-text-fill: #F2E8DE;"/>
-        <TextField fx:id="txtMinerio" promptText="Digite o nome do minério" onAction="#iniciar"
-                   style="-fx-font-size: 18px;"/>
-        <Label fx:id="lblAviso" style="-fx-font-size: 16px; -fx-text-fill: #FF8A80;"/>
-        <HBox alignment="CENTER" spacing="12.0">
-            <Button text="MINERAR" onAction="#iniciar"
-                    style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-background-color: #B85B32; -fx-text-fill: white;"/>
-            <Button text="VOLTAR" onAction="#voltarMenu"
-                    style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-background-color: #202B34; -fx-text-fill: #F2E8DE;"/>
-        </HBox>
+    <Label text="CAVERNA" styleClass="cat-title"/>
+
+    <!-- 4 ROCHAS SORTEADAS (cartões criados pelo CaveController) -->
+    <VBox fx:id="painelRochas" alignment="CENTER" spacing="25.0">
+        <Label text="Escolha uma rocha para minerar" styleClass="cat-value"/>
+        <HBox fx:id="caixaRochas" alignment="CENTER" spacing="30.0"/>
+        <Label fx:id="lblAviso" style="-fx-font-size: 22px; -fx-text-fill: #FF8A80;"/>
     </VBox>
 
     <!-- BATALHA -->
-    <VBox fx:id="painelBatalha" alignment="CENTER" spacing="10.0" maxWidth="560.0">
-        <Label fx:id="lblNomeMinerio" style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #F2E8DE;"/>
+    <VBox fx:id="painelBatalha" alignment="CENTER" spacing="12.0" maxWidth="960.0">
+        <Label fx:id="lblNomeMinerio" style="-fx-font-size: 40px; -fx-font-weight: bold; -fx-text-fill: #F2E8DE;"/>
+        <ImageView fx:id="imgRocha" fitHeight="150.0" preserveRatio="true"/>
 
-        <Label fx:id="lblVida" style="-fx-font-size: 16px; -fx-text-fill: #F2E8DE;"/>
-        <ProgressBar fx:id="barVida" maxWidth="Infinity" prefHeight="20.0" style="-fx-accent: #C62828;"/>
+        <Label fx:id="lblVida" style="-fx-font-size: 20px; -fx-text-fill: #F2E8DE;"/>
+        <ProgressBar fx:id="barVida" maxWidth="Infinity" prefHeight="22.0" style="-fx-accent: #C62828;"/>
 
-        <Label fx:id="lblEnergia" style="-fx-font-size: 16px; -fx-text-fill: #F2E8DE;"/>
-        <ProgressBar fx:id="barEnergia" maxWidth="Infinity" prefHeight="20.0" style="-fx-accent: #F9A825;"/>
+        <Label fx:id="lblHeroi" style="-fx-font-size: 20px; -fx-text-fill: #F2E8DE;"/>
+        <ProgressBar fx:id="barHeroi" maxWidth="Infinity" prefHeight="22.0" style="-fx-accent: #2E7D32;"/>
 
-        <HBox alignment="CENTER" spacing="10.0">
-            <Button fx:id="btnFraco" onAction="#golpeFraco" prefWidth="170.0"
-                    style="-fx-font-size: 14px; -fx-background-color: #202B34; -fx-text-fill: #F2E8DE;"/>
-            <Button fx:id="btnMedio" onAction="#golpeMedio" prefWidth="170.0"
-                    style="-fx-font-size: 14px; -fx-background-color: #202B34; -fx-text-fill: #F2E8DE;"/>
-            <Button fx:id="btnForte" onAction="#golpeForte" prefWidth="170.0"
-                    style="-fx-font-size: 14px; -fx-background-color: #202B34; -fx-text-fill: #F2E8DE;"/>
+        <HBox alignment="CENTER" spacing="20.0">
+            <Button fx:id="btnAtacar" onAction="#atacar" styleClass="golpe-button"/>
         </HBox>
 
-        <TextArea fx:id="txtLog" editable="false" wrapText="true" prefRowCount="5"/>
-
-        <Button fx:id="btnOutro" onAction="#escolherOutro"
-                style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-background-color: #B85B32; -fx-text-fill: white;"/>
+        <TextArea fx:id="txtLog" editable="false" wrapText="true" prefRowCount="4"/>
     </VBox>
 
-    <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-    </padding>
 </VBox>

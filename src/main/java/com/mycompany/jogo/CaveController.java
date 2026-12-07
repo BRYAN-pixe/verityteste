@@ -1,44 +1,52 @@
 package com.mycompany.jogo;
 
+import com.mycompany.jogo.classes.Rocha;
 import com.mycompany.jogo.controllers.BatalhaController;
 import com.mycompany.jogo.controllers.BatalhaController.Estado;
-import com.mycompany.jogo.controllers.BatalhaController.Golpe;
 import com.mycompany.jogo.controllers.RochaController;
 import java.io.IOException;
+import java.net.URL;
 import java.util.List;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 
 /**
- * Tela da caverna: o jogador digita o nome do minério e luta contra ele.
+ * Tela da caverna: mostra 4 rochas sorteadas, o jogador escolhe uma e luta contra ela.
+ * Vencendo, a rocha vai para o inventário do personagem; vencendo ou perdendo,
+ * ele sai da caverna e volta para a vila.
  *
  * @author SAMSUNG
  */
 public class CaveController {
 
+    private static final int QUANTIDADE_ROCHAS = 4;
+
     RochaController controller1 = new RochaController();
     BatalhaController batalha = new BatalhaController();
+    private boolean encerrada = false;
 
-    @FXML private Node painelEscolha;
+    @FXML private Node painelRochas;
     @FXML private Node painelBatalha;
-    @FXML private TextField txtMinerio;
-    @FXML private Label lblDisponiveis;
+    @FXML private HBox caixaRochas;
     @FXML private Label lblAviso;
 
+    @FXML private ImageView imgRocha;
     @FXML private Label lblNomeMinerio;
     @FXML private Label lblVida;
-    @FXML private Label lblEnergia;
+    @FXML private Label lblHeroi;
     @FXML private ProgressBar barVida;
-    @FXML private ProgressBar barEnergia;
-    @FXML private Button btnFraco;
-    @FXML private Button btnMedio;
-    @FXML private Button btnForte;
-    @FXML private Button btnOutro;
+    @FXML private ProgressBar barHeroi;
+    @FXML private Button btnAtacar;
     @FXML private TextArea txtLog;
 
     @FXML public void initialize() {
@@ -63,22 +71,44 @@ public class CaveController {
             controller1.insDivinus();
         }
 
-        List<String> nomes = batalha.listarNomes();
-        lblDisponiveis.setText(nomes.isEmpty()
-                ? "Nenhum minério encontrado (verifique a conexão com o banco)."
-                : "Minérios: " + String.join(", ", nomes));
-        mostrar(painelEscolha, true);
+        List<Rocha> sorteadas = batalha.sortearRochas(QUANTIDADE_ROCHAS);
+        if (sorteadas.isEmpty()) {
+            lblAviso.setText("Nenhuma rocha encontrada (verifique a conexão com o banco).");
+        }
+        for (Rocha rocha : sorteadas) {
+            caixaRochas.getChildren().add(criarCartao(rocha));
+        }
+
+        mostrar(painelRochas, true);
         mostrar(painelBatalha, false);
     }
 
-    // ---------- escolha ----------
+    // ---------- rochas da caverna ----------
 
-    @FXML private void iniciar() {
-        if (batalha.iniciarBatalha(txtMinerio.getText())) {
+    private Button criarCartao(Rocha rocha) {
+        ImageView imagem = new ImageView(carregarImagem(rocha.getNome_roc()));
+        imagem.setFitHeight(150);
+        imagem.setPreserveRatio(true);
+
+        Button cartao = new Button(rocha.getNome_roc(), imagem);
+        cartao.setContentDisplay(ContentDisplay.TOP);
+        cartao.getStyleClass().add("rocha-button");
+        cartao.setOnAction(e -> iniciarBatalha(rocha.getNome_roc()));
+        return cartao;
+    }
+
+    private Image carregarImagem(String nome) {
+        URL url = getClass().getResource("imagens/" + nome.toLowerCase() + ".png");
+        return url == null ? null : new Image(url.toExternalForm());
+    }
+
+    private void iniciarBatalha(String nome) {
+        if (batalha.iniciarBatalha(nome, App.personagem)) {
             lblAviso.setText("");
             txtLog.clear();
             log(batalha.getMensagem());
-            mostrar(painelEscolha, false);
+            imgRocha.setImage(carregarImagem(nome));
+            mostrar(painelRochas, false);
             mostrar(painelBatalha, true);
             atualizarTela();
         } else {
@@ -86,51 +116,67 @@ public class CaveController {
         }
     }
 
-    // ---------- golpes ----------
+    // ---------- ação ----------
 
-    @FXML private void golpeFraco() { usar(Golpe.FRACO); }
-    @FXML private void golpeMedio() { usar(Golpe.MEDIO); }
-    @FXML private void golpeForte() { usar(Golpe.FORTE); }
+    @FXML private void atacar() throws IOException { jogar(batalha.atacar()); }
 
-    private void usar(Golpe golpe) {
-        log(batalha.golpear(golpe));
+    private void jogar(String resultado) throws IOException {
+        log(resultado);
         atualizarTela();
+        if (batalha.getEstado() != Estado.EM_ANDAMENTO) {
+            finalizar();
+        }
     }
 
-    @FXML private void escolherOutro() {
-        batalha.desistir();
-        txtMinerio.clear();
-        mostrar(painelBatalha, false);
-        mostrar(painelEscolha, true);
-    }
+    // ---------- fim da batalha ----------
 
-    @FXML private void voltarMenu() throws IOException {
-        App.setRoot("inicio");
+    private void finalizar() throws IOException {
+        if (encerrada) {
+            return;
+        }
+        encerrada = true;
+
+        String texto;
+        if (batalha.getEstado() == Estado.VITORIA) {
+            String nome = batalha.getNomeRocha();
+            if (App.personagem == null) {
+                texto = "Você venceu, mas nenhum personagem foi escolhido para receber a rocha.";
+            } else if (batalha.guardarNoInventario(App.personagem.getId())) {
+                texto = "Você venceu! A rocha " + nome + " foi colocada no seu inventário.";
+            } else {
+                texto = "Você venceu, mas não foi possível guardar a rocha " + nome
+                        + " no inventário.\n" + batalha.getMensagem();
+            }
+        } else {
+            texto = "Você perdeu a batalha e saiu da caverna.";
+        }
+
+        Alert aviso = new Alert(AlertType.INFORMATION);
+        aviso.setTitle("Fim da batalha");
+        aviso.setHeaderText(null);
+        aviso.setContentText(texto);
+        aviso.showAndWait();
+
+        App.setRoot("vila");   // vencendo ou perdendo, o jogador sai da caverna
     }
 
     // ---------- tela ----------
 
     private void atualizarTela() {
-        lblNomeMinerio.setText(batalha.getNomeMinerio());
-        lblVida.setText("Vida do minério: " + batalha.getVidaAtual() + " / " + batalha.getVidaMax());
-        lblEnergia.setText("Energia: " + batalha.getEnergiaAtual() + " / " + BatalhaController.ENERGIA_INICIAL);
-        barVida.setProgress(batalha.getVidaAtual() / (double) batalha.getVidaMax());
-        barEnergia.setProgress(batalha.getEnergiaAtual() / (double) BatalhaController.ENERGIA_INICIAL);
+        lblNomeMinerio.setText(batalha.getNomeRocha());
+        lblVida.setText("Vida da rocha: " + batalha.getVidaRocha());
+        barVida.setProgress(proporcao(batalha.getVidaRocha(), batalha.getVidaInicialRocha()));
 
-        configurar(btnFraco, Golpe.FRACO);
-        configurar(btnMedio, Golpe.MEDIO);
-        configurar(btnForte, Golpe.FORTE);
+        lblHeroi.setText("Energia de " + batalha.getNomeHeroi() + ": "
+                + batalha.getVidaHeroi() + " / " + batalha.getVidaMaxHeroi());
+        barHeroi.setProgress(proporcao(batalha.getVidaHeroi(), batalha.getVidaMaxHeroi()));
 
-        boolean terminou = batalha.getEstado() != Estado.EM_ANDAMENTO;
-        btnOutro.setText(terminou ? "Escolher outro minério" : "Desistir");
+        btnAtacar.setText("ATACAR\n-" + batalha.getDanoHeroi() + " vida | " + batalha.getCusto() + " energia");
+        btnAtacar.setDisable(batalha.getEstado() != Estado.EM_ANDAMENTO);
     }
 
-    private void configurar(Button botao, Golpe golpe) {
-        int custo = batalha.getCusto(golpe);
-        botao.setText(golpe.getNome() + "\n-" + golpe.getDano() + " vida | " + custo + " energia");
-        boolean podeUsar = batalha.getEstado() == Estado.EM_ANDAMENTO
-                && batalha.getEnergiaAtual() >= custo;
-        botao.setDisable(!podeUsar);
+    private double proporcao(int atual, int maximo) {
+        return maximo <= 0 ? 0 : Math.min(1.0, atual / (double) maximo);
     }
 
     private void log(String texto) {

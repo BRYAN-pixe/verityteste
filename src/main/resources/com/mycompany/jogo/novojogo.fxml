@@ -6,7 +6,7 @@
 <?import java.net.URL?>
 
 <VBox  spacing="10.0"  xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.jogo.SecondaryController"
-      style="-fx-background-image: url('/com/mycompany/jogo/lobby.png'); -fx-background-size: cover;
+      style="-fx-background-image: url('/com/mycompany/jogo/imagens/lobby.png'); -fx-background-size: cover;
 -fx-background-position: center center;
 -fx-background-repeat: no-repeat;">
     
@@ -44,9 +44,12 @@
 
          </VBox>
          </HBox>
-         <VBox alignment="CENTER">
+         <VBox alignment="CENTER" spacing="20.0">
              <Button text="PRONTO"
             onAction="#salvar"
+            styleClass="salvar"/>
+             <Button text="COMEÇAR JOGO"
+            onAction="#comecar"
             styleClass="salvar"/>
          </VBox>
          

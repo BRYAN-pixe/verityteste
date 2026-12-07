@@ -3,8 +3,12 @@ package com.mycompany.jogo.controllers;
 
 import com.mycompany.jogo.DAOS.ForgeiroDAO;
 import com.mycompany.jogo.classes.Forgeiro;
+import com.mycompany.jogo.classes.Rocha;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -49,6 +53,33 @@ public class ForgeiroController {
     }
        
     
+    public Map<String, Integer> listarInventario(int idForgeiro){
+        try{
+            return dao.listarInventario(idForgeiro);
+        }catch(SQLException e) {
+            System.out.println(e);
+            return new HashMap<>();
+        }
+    }
+
+    public boolean venderDoInventario(int idForgeiro, Rocha rocha, int quantidade){
+        try{
+            return dao.venderDoInventario(idForgeiro, rocha, quantidade);
+        }catch(SQLException e) {
+            System.out.println(e);
+            return false;
+        }
+    }
+
+    public List<Forgeiro> listar(){
+        try{
+            return dao.Listagem();
+        }catch(SQLException e) {
+            System.out.println(e);
+            return new ArrayList<>();
+        }
+    }
+
     public void Listagem(){
         
         

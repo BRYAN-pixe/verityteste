@@ -7,7 +7,7 @@
 <?import java.net.URL?>
 <?import javafx.scene.image.*?>
 
-<VBox alignment="CENTER" spacing="0" style="-fx-background-image: url('/com/mycompany/jogo/satanas.png'); -fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;"
+<VBox alignment="CENTER" spacing="0" style="-fx-background-image: url('/com/mycompany/jogo/imagens/satanas.png'); -fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;"
       xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.jogo.CataController">
    
          <stylesheets>
@@ -30,7 +30,7 @@
             <Label fx:id="nome_e" text="Pedra" styleClass="cat-value"/>
             <ImageView fx:id="imagem_e" fitHeight="160.0" preserveRatio="true">
                 <image>
-                    <Image url="@/com/mycompany/jogo/imagens/Picareta.png"/>
+                    <Image url="@/com/mycompany/jogo/imagens/picareta.png"/>
                 </image>
             </ImageView>
         </VBox>

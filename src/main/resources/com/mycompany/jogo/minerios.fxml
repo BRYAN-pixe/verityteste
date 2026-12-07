@@ -6,7 +6,7 @@
 <?import java.net.URL?>
 <?import javafx.scene.image.*?>
 
-<VBox alignment="CENTER" spacing="0" style="-fx-background-image: url('/com/mycompany/jogo/satanas.png'); -fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;"
+<VBox alignment="CENTER" spacing="0" style="-fx-background-image: url('/com/mycompany/jogo/imagens/satanas.png'); -fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;"
       xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.jogo.CataController">
    
          <stylesheets>
@@ -29,25 +29,25 @@
             <Label fx:id="nome" text="Pedra" styleClass="cat-value"/>
             <ImageView fx:id="imagem" fitHeight="160.0" preserveRatio="true">
                 <image>
-                    <Image url="@/com/mycompany/jogo/imagens/Pedra.png"/>
+                    <Image url="@/com/mycompany/jogo/imagens/pedra.png"/>
                 </image>
             </ImageView>
         </VBox>
 
-        <VBox alignment="TOP_CENTER" spacing="12.0" prefWidth="500.0" styleClass="cat-col">
+        <VBox alignment="TOP_CENTER" spacing="12.0" prefWidth="560.0" styleClass="cat-col">
             <Label text="DESCRIÇÃO" styleClass="cat-header" maxWidth="Infinity" alignment="CENTER"/>
-            <Label fx:id="des" text="Água mole pedra dura, tanto bate até que fura." styleClass="cat-value" wrapText="true" textAlignment="CENTER"/>
+            <Label fx:id="des" text="—" styleClass="cat-value" wrapText="true" textAlignment="CENTER"/>
         </VBox>
 
-        <VBox alignment="TOP_CENTER" spacing="12.0" prefWidth="200.0" styleClass="cat-col">
+        <VBox alignment="TOP_CENTER" spacing="12.0" prefWidth="180.0" styleClass="cat-col">
             <Label text="DUREZA" styleClass="cat-header" maxWidth="Infinity" alignment="CENTER"/>
-            <Label fx:id="dur" text="Dureza: 0" styleClass="cat-value"/>
+            <Label fx:id="dur" text="—" styleClass="cat-value"/>
         </VBox>
 
-        <VBox alignment="TOP_CENTER" spacing="12.0" prefWidth="300.0" styleClass="cat-col"
+        <VBox alignment="TOP_CENTER" spacing="12.0" prefWidth="280.0" styleClass="cat-col"
               style="-fx-border-width: 0;">
             <Label text="VALOR DE VENDA" styleClass="cat-header" maxWidth="Infinity" alignment="CENTER"/>
-            <Label fx:id="val" text="R$ 2,00 por kg" styleClass="cat-value"/>
+            <Label fx:id="val" text="—" styleClass="cat-value"/>
         </VBox>
 
     </HBox>

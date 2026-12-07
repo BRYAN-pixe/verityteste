@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+<?import java.net.URL?>
+
+<BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.jogo.VilaController"
+            style="-fx-background-image: url('/com/mycompany/jogo/imagens/satanas.png'); -fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;">
+
+    <stylesheets>
+        <URL value="@style.css"/>
+    </stylesheets>
+
+    <padding>
+        <Insets top="40.0" right="40.0" bottom="40.0" left="40.0"/>
+    </padding>
+
+    <!-- polo norte -->
+    <top>
+        <Button text="CAVERNA" onAction="#caverna" styleClass="local-button" BorderPane.alignment="CENTER"/>
+    </top>
+
+    <!-- polo sul -->
+    <bottom>
+        <Button text="LOJA" onAction="#loja" styleClass="local-button" BorderPane.alignment="CENTER"/>
+    </bottom>
+
+    <!-- centro: aparece ao clicar em LOJA -->
+    <center>
+        <HBox fx:id="menuLoja" alignment="CENTER" spacing="40.0" visible="false" managed="false">
+            <Button text="VENDER" onAction="#vender" styleClass="local-button"/>
+            <Button text="COMPRAR" styleClass="local-button"/>
+        </HBox>
+    </center>
+
+    <!-- polo oeste -->
+    <left>
+        <Button text="FLORESTA" styleClass="local-button" BorderPane.alignment="CENTER_LEFT"/>
+    </left>
+
+    <!-- polo leste -->
+    <right>
+        <Button text="FORJA" styleClass="local-button" BorderPane.alignment="CENTER_RIGHT"/>
+    </right>
+
+</BorderPane>

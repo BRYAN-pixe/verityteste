@@ -1,67 +1,60 @@
 package com.mycompany.jogo.controllers;
 
 import com.mycompany.jogo.DAOS.BatalhaDAO;
+import com.mycompany.jogo.classes.ClasseJogo;
+import com.mycompany.jogo.classes.Forgeiro;
 import com.mycompany.jogo.classes.Rocha;
 import java.sql.SQLException;
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 
 /**
- * Regras da batalha por turnos contra um minério.
+ * Batalha por turnos contra uma rocha, num motor só. Tudo acontece em memória;
+ * o banco só é usado para listar as rochas e guardar a rocha no inventário.
  *
- * Vida do minério = dureza * 10 (mínimo de 10, para a Pedra de dureza 0 não
- * nascer já quebrada). Cada golpe gasta energia do personagem e tira vida do
- * minério. Quanto mais duro o minério, mais cara fica a energia do golpe.
- *
- * @author SAMSUNG
+ *  - a vida da rocha é dureza * 10, multiplicada por (1 + nível / 5) como no Otto;
+ *  - cada golpe tira da rocha o dano da classe e gasta energia do personagem
+ *    (a vida dele); quanto mais dura a rocha, mais cansativo o golpe;
+ *  - a rocha não ataca nem faz nada: vence quem terminar primeiro, quebrar a
+ *    rocha ou ficar sem energia para o próximo golpe.
  */
 public class BatalhaController {
 
-    public enum Golpe {
-        FRACO("Golpe Fraco", 5, 3),
-        MEDIO("Golpe Médio", 12, 6),
-        FORTE("Golpe Forte", 30, 12);
-
-        private final String nome;
-        private final int dano;
-        private final int custoBase;
-
-        Golpe(String nome, int dano, int custoBase) {
-            this.nome = nome;
-            this.dano = dano;
-            this.custoBase = custoBase;
-        }
-
-        public String getNome() { return nome; }
-        public int getDano() { return dano; }
-        public int getCustoBase() { return custoBase; }
-    }
-
     public enum Estado { SEM_BATALHA, EM_ANDAMENTO, VITORIA, DERROTA }
 
-    public static final int ENERGIA_INICIAL = 100;
-    public static final int VIDA_MINIMA = 10;
+    public static final int CUSTO_GOLPE = 8;
 
     private final BatalhaDAO dao;
+    private final Random random;
 
     private Rocha rocha;
-    private int vidaMax;
-    private int vidaAtual;
-    private int energiaAtual;
+    private String nomeHeroi;
+    private int danoHeroi;
+    private int vidaHeroi;
+    private int vidaMaxHeroi;
+    private int vidaRocha;
+    private int vidaInicialRocha;
     private Estado estado = Estado.SEM_BATALHA;
     private String mensagem = "";
 
     public BatalhaController() {
-        this(new BatalhaDAO());
+        this(new BatalhaDAO(), new Random());
     }
 
     public BatalhaController(BatalhaDAO dao) {
-        this.dao = dao;
+        this(dao, new Random());
     }
 
-    // ---------- escolha do minério ----------
+    public BatalhaController(BatalhaDAO dao, Random random) {
+        this.dao = dao;
+        this.random = random;
+    }
+
+    // ---------- rochas ----------
 
     /** Minérios cadastrados, do mais barato para o mais caro. */
     public List<Rocha> listarRochas() {
@@ -84,11 +77,20 @@ public class BatalhaController {
         return nomes;
     }
 
-    /** Procura o minério pelo nome (sem diferenciar maiúsculas nem acentos) e inicia a batalha. */
-    public boolean iniciarBatalha(String nomeDigitado) {
-        String procurado = normalizar(nomeDigitado);
+    /** Sorteia até "quantidade" minérios diferentes entre os cadastrados. */
+    public List<Rocha> sortearRochas(int quantidade) {
+        List<Rocha> todas = listarRochas();
+        Collections.shuffle(todas, random);
+        return new ArrayList<>(todas.subList(0, Math.min(quantidade, todas.size())));
+    }
+
+    // ---------- início ----------
+
+    /** Procura a rocha pelo nome (sem diferenciar maiúsculas nem acentos) e começa a batalha. */
+    public boolean iniciarBatalha(String nomeRocha, Forgeiro heroi) {
+        String procurado = normalizar(nomeRocha);
         if (procurado.isEmpty()) {
-            mensagem = "Digite o nome do minério.";
+            mensagem = "Escolha uma rocha.";
             return false;
         }
 
@@ -103,79 +105,92 @@ public class BatalhaController {
 
         for (Rocha r : rochas) {
             if (normalizar(r.getNome_roc()).equals(procurado)) {
-                rocha = r;
-                vidaMax = Math.max((int) Math.round(r.getDureza() * 10), VIDA_MINIMA);
-                vidaAtual = vidaMax;
-                energiaAtual = ENERGIA_INICIAL;
-                estado = Estado.EM_ANDAMENTO;
-                mensagem = "Batalha iniciada contra " + r.getNome_roc()
-                        + "! Vida do minério: " + vidaMax + ".";
+                iniciar(r, heroi);
                 return true;
             }
         }
-
-        mensagem = "Minério \"" + nomeDigitado.trim() + "\" não encontrado.";
+        mensagem = "Rocha \"" + nomeRocha.trim() + "\" não encontrada.";
         return false;
     }
 
-    // ---------- turnos ----------
+    /** Começa a batalha contra a rocha. Sem herói, usa um Minerador de nível 1. */
+    public void iniciar(Rocha novaRocha, Forgeiro heroi) {
+        rocha = novaRocha;
+        nomeHeroi = heroi == null || heroi.getNome() == null ? "Mineiro" : heroi.getNome();
+        ClasseJogo classe = ClasseJogo.de(heroi == null ? null : heroi.getClasse());
+        int nivel = heroi == null ? 1 : Math.max(heroi.getNivel(), 1);
 
-    /** Energia gasta pelo golpe contra o minério atual (arredondada para cima). */
-    public int getCusto(Golpe golpe) {
-        int dureza = rocha == null ? 0 : (int) Math.round(rocha.getDureza());
-        return (golpe.getCustoBase() * (10 + dureza) + 9) / 10;
+        danoHeroi = classe.dano(nivel);
+        vidaMaxHeroi = classe.vidaMax(nivel);
+        vidaHeroi = vidaMaxHeroi;
+        vidaInicialRocha = rocha.vidaNoNivel(nivel);
+        vidaRocha = vidaInicialRocha;
+        estado = Estado.EM_ANDAMENTO;
+        mensagem = "A rocha " + rocha.getNome_roc() + " bloqueia o caminho! (" + vidaRocha + " de vida)";
     }
 
-    public String golpear(Golpe golpe) {
+    // ---------- turno ----------
+
+    /** Energia que um golpe custa nesta rocha: CUSTO_GOLPE * (1 + dureza / 10), arredondado para cima. */
+    public int getCusto() {
+        int dureza = rocha == null ? 0 : (int) Math.round(rocha.getDureza());
+        return (CUSTO_GOLPE * (10 + dureza) + 9) / 10;
+    }
+
+    public String atacar() {
         if (estado != Estado.EM_ANDAMENTO) {
             mensagem = "Não há batalha em andamento.";
             return mensagem;
         }
 
-        int custo = getCusto(golpe);
-        if (energiaAtual < custo) {
-            mensagem = "Energia insuficiente para " + golpe.getNome() + " (precisa de " + custo + ").";
-            verificarDerrota();
-            return mensagem;
-        }
+        int custo = getCusto();
+        vidaHeroi -= custo;
+        vidaRocha -= danoHeroi;
 
-        energiaAtual -= custo;
-        vidaAtual = Math.max(0, vidaAtual - golpe.getDano());
-        mensagem = golpe.getNome() + ": -" + golpe.getDano() + " de vida do minério, -" + custo + " de energia.";
+        StringBuilder log = new StringBuilder(nomeHeroi + " golpeia a rocha " + rocha.getNome_roc()
+                + ": -" + danoHeroi + " de vida da rocha, -" + custo + " de energia. "
+                + "Rocha com " + getVidaRocha() + " de vida.");
 
-        if (vidaAtual == 0) {
+        if (vidaRocha <= 0) {
             estado = Estado.VITORIA;
-            mensagem += " " + rocha.getNome_roc() + " foi quebrado! Você minerou o material.";
-        } else {
-            verificarDerrota();
+            log.append("\nA rocha ").append(rocha.getNome_roc()).append(" foi quebrada!");
+        } else if (vidaHeroi < custo) {
+            estado = Estado.DERROTA;
+            log.append("\n").append(nomeHeroi).append(" ficou sem energia e a rocha resistiu!");
         }
+        mensagem = log.toString();
         return mensagem;
     }
 
-    private void verificarDerrota() {
-        int menorCusto = Integer.MAX_VALUE;
-        for (Golpe g : Golpe.values()) {
-            menorCusto = Math.min(menorCusto, getCusto(g));
-        }
-        if (vidaAtual > 0 && energiaAtual < menorCusto) {
-            estado = Estado.DERROTA;
-            mensagem += " Sua energia acabou e o minério resistiu. Você perdeu!";
-        }
-    }
+    // ---------- depois da vitória ----------
 
-    public void desistir() {
-        estado = Estado.SEM_BATALHA;
-        rocha = null;
+    /** Coloca a rocha da batalha vencida no inventário do personagem. */
+    public boolean guardarNoInventario(int idPersonagem) {
+        if (estado != Estado.VITORIA || rocha == null) {
+            mensagem = "Só é possível guardar a rocha depois de vencer a batalha.";
+            return false;
+        }
+        try {
+            dao.guardarNoInventario(idPersonagem, rocha);
+            return true;
+        } catch (SQLException e) {
+            System.out.println(e);
+            mensagem = "Erro ao guardar no inventário: " + e.getMessage();
+            return false;
+        }
     }
 
     // ---------- getters para a tela ----------
 
     public Estado getEstado() { return estado; }
     public String getMensagem() { return mensagem; }
-    public int getVidaMax() { return vidaMax; }
-    public int getVidaAtual() { return vidaAtual; }
-    public int getEnergiaAtual() { return energiaAtual; }
-    public String getNomeMinerio() { return rocha == null ? "" : rocha.getNome_roc(); }
+    public String getNomeHeroi() { return nomeHeroi; }
+    public int getDanoHeroi() { return danoHeroi; }
+    public int getVidaHeroi() { return Math.max(vidaHeroi, 0); }
+    public int getVidaMaxHeroi() { return vidaMaxHeroi; }
+    public String getNomeRocha() { return rocha == null ? "" : rocha.getNome_roc(); }
+    public int getVidaRocha() { return Math.max(vidaRocha, 0); }
+    public int getVidaInicialRocha() { return vidaInicialRocha; }
 
     private static String normalizar(String texto) {
         if (texto == null) {

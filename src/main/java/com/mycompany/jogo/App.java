@@ -1,5 +1,6 @@
 package com.mycompany.jogo;
 
+import com.mycompany.jogo.classes.Forgeiro;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -15,6 +16,7 @@ public class App extends Application {
 
     private static Scene scene;
     public static String imagems;
+    public static Forgeiro personagem;   // personagem escolhido em "Começar jogo"
 
     @Override
     public void start(Stage stage) throws IOException {
