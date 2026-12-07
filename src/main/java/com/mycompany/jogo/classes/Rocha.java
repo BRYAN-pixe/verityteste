@@ -101,17 +101,14 @@ public class Rocha {
         this.dureza = dureza;
     }
 
-    /** Vida na batalha = dureza * 10 (mínimo 10, para a Pedra de dureza 0 não nascer quebrada). */
     public int getVida() {
         return Math.max((int) Math.round(dureza * 10), VIDA_MINIMA);
     }
 
-    /** Vida no início da batalha: a conta do Otto, vida * (1 + nível / 5). */
     public int vidaNoNivel(int nivel) {
         return getVida() * (1 + Math.max(nivel, 1) / 5);
     }
 
-    /** Nome da coluna desta rocha na tabela inventario: sem acento e em minúsculas ("Gelóide" vira "geloide"). */
     public String getColuna() {
         if (nome_roc == null) {
             return "";

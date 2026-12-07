@@ -20,13 +20,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 
-/**
- * Tela da caverna: mostra 4 rochas sorteadas, o jogador escolhe uma e luta contra ela.
- * Vencendo, a rocha vai para o inventário do personagem; vencendo ou perdendo,
- * ele sai da caverna e volta para a vila.
- *
- * @author SAMSUNG
- */
 public class CaveController {
 
     private static final int QUANTIDADE_ROCHAS = 4;
@@ -50,7 +43,6 @@ public class CaveController {
     @FXML private TextArea txtLog;
 
     @FXML public void initialize() {
-        // só cadastra os minérios se a tabela estiver vazia (evita duplicar a cada abertura da tela)
         if (batalha.listarNomes().isEmpty()) {
             controller1.insPedra();
             controller1.insFerro();
@@ -83,7 +75,6 @@ public class CaveController {
         mostrar(painelBatalha, false);
     }
 
-    // ---------- rochas da caverna ----------
 
     private Button criarCartao(Rocha rocha) {
         ImageView imagem = new ImageView(carregarImagem(rocha.getNome_roc()));
@@ -116,7 +107,6 @@ public class CaveController {
         }
     }
 
-    // ---------- ação ----------
 
     @FXML private void atacar() throws IOException { jogar(batalha.atacar()); }
 
@@ -128,7 +118,6 @@ public class CaveController {
         }
     }
 
-    // ---------- fim da batalha ----------
 
     private void finalizar() throws IOException {
         if (encerrada) {
@@ -157,10 +146,9 @@ public class CaveController {
         aviso.setContentText(texto);
         aviso.showAndWait();
 
-        App.setRoot("vila");   // vencendo ou perdendo, o jogador sai da caverna
+        App.setRoot("vila"); 
     }
 
-    // ---------- tela ----------
 
     private void atualizarTela() {
         lblNomeMinerio.setText(batalha.getNomeRocha());

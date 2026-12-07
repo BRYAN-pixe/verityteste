@@ -42,14 +42,13 @@ public class ForgeiroDAO {
           
          
             
-            ResultSet rs = stmt.executeQuery();   // RETURNING id devolve o id do forgeiro criado
+            ResultSet rs = stmt.executeQuery();   
             
             if (rs.next()){
                 System.out.println("Forgeiro cadastrado com sucesso!!");
                 criarInventario(connection, rs.getInt(1));}
             }
 
-        // Lê a linha do inventário do forgeiro: nome da coluna (rocha) -> quantidade.
         public Map<String, Integer> listarInventario(int idForgeiro) throws SQLException{
             Map<String, Integer> inventario = new HashMap<>();
             String sql = "SELECT * FROM inventario WHERE id = ?";
@@ -73,8 +72,7 @@ public class ForgeiroDAO {
             return inventario;
         }
 
-        // SQL que tira "quantidade" da coluna da rocha, só se o forgeiro tiver pelo menos essa quantidade.
-        // O nome da coluna só aceita letras, então não há risco de injeção de SQL.
+        
         public static String sqlVenderDoInventario(Rocha rocha) throws SQLException{
             String coluna = rocha.getColuna();
             if (!coluna.matches("[a-z]+")) {
@@ -83,7 +81,6 @@ public class ForgeiroDAO {
             return "UPDATE inventario SET " + coluna + " = " + coluna + " - ? WHERE id = ? AND " + coluna + " >= ?";
         }
 
-        // Tira do inventário a quantidade vendida. Devolve false se não tinha essa quantidade.
         public boolean venderDoInventario(int idForgeiro, Rocha rocha, int quantidade) throws SQLException{
             if (quantidade <= 0) {
                 return false;
@@ -99,14 +96,12 @@ public class ForgeiroDAO {
             }
         }
 
-        // Uma linha de inventário por forgeiro: mesmo id, todas as rochas em 0.
         private void criarInventario(Connection connection, int idForgeiro){
             String sql = "INSERT INTO inventario (id) VALUES (?) ON CONFLICT (id) DO NOTHING";
             try (PreparedStatement stmt = connection.prepareStatement(sql)) {
                 stmt.setInt(1, idForgeiro);
                 stmt.executeUpdate();
             } catch (SQLException e) {
-                // o forgeiro já foi criado; a linha também é criada ao minerar a primeira rocha
                 System.out.println("Não foi possível criar o inventário: " + e.getMessage());
             }
         }

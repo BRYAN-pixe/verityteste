@@ -9,17 +9,10 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Acesso ao banco para a batalha de mineração.
- *
- * @author SAMSUNG
- */
+
 public class BatalhaDAO {
 
-    /**
-     * Retorna um registro por minério (o de menor tamanho), mesmo que a tabela
-     * tenha linhas repetidas do mesmo nome.
-     */
+ 
     public List<Rocha> listarRochas() throws SQLException {
         String sql = "SELECT DISTINCT ON (nome_roc) nome_roc, tamanho, dureza, quantidade, valor "
                    + "FROM rocha ORDER BY nome_roc, tamanho";
@@ -42,11 +35,7 @@ public class BatalhaDAO {
         return lista;
     }
 
-    /**
-     * SQL que soma 1 na coluna da rocha, na linha do personagem (id = id do forgeiro).
-     * Se a linha ainda não existir, ela é criada com as outras rochas em 0.
-     * O nome da coluna vem da rocha e só aceita letras, então não há risco de injeção de SQL.
-     */
+ 
     public static String sqlGuardarNoInventario(Rocha rocha) throws SQLException {
         String coluna = rocha.getColuna();
         if (!coluna.matches("[a-z]+")) {
@@ -56,7 +45,6 @@ public class BatalhaDAO {
              + "ON CONFLICT (id) DO UPDATE SET " + coluna + " = inventario." + coluna + " + 1";
     }
 
-    /** Coloca 1 unidade da rocha no inventário do personagem. A tabela vem do script inventario.sql. */
     public void guardarNoInventario(int idPersonagem, Rocha rocha) throws SQLException {
         String sql = sqlGuardarNoInventario(rocha);
 
@@ -65,10 +53,10 @@ public class BatalhaDAO {
             stmt.setInt(1, idPersonagem);
             stmt.executeUpdate();
         } catch (SQLException e) {
-            if ("42P01".equals(e.getSQLState())) {   // tabela inexistente
+            if ("42P01".equals(e.getSQLState())) {   
                 throw new SQLException("Tabela inventario não encontrada. Execute o script inventario.sql no banco.", e);
             }
-            if ("42703".equals(e.getSQLState())) {   // coluna inexistente
+            if ("42703".equals(e.getSQLState())) {   
                 throw new SQLException("A tabela inventario não tem a coluna da rocha " + rocha.getNome_roc()
                         + ". Execute o script inventario.sql no banco.", e);
             }

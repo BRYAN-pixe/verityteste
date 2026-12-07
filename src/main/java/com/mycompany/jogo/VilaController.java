@@ -14,9 +14,7 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.ChoiceDialog;
 import javafx.scene.layout.HBox;
 
-/**
- * Tela principal do jogo: caverna e loja funcionam (na loja, por enquanto só vender).
- */
+
 public class VilaController {
 
     ForgeiroController forgeiroc = new ForgeiroController();
@@ -43,7 +41,6 @@ public class VilaController {
         }
         int idPersonagem = App.personagem.getId();
 
-        // só entram na lista as rochas que o personagem tem (quantidade maior que 0)
         Map<String, Integer> inventario = forgeiroc.listarInventario(idPersonagem);
         List<Rocha> rochas = new ArrayList<>();
         List<String> opcoes = new ArrayList<>();

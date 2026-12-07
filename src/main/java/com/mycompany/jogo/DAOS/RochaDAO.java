@@ -126,7 +126,7 @@ public class RochaDAO {
             rs.getDouble("quantidade"),
             rs.getDouble("valor"));
     }
-    return null;   // nenhum minério com esse id
+    return null;   
 }
 
 }
