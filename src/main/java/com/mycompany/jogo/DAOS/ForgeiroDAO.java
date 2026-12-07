@@ -20,7 +20,7 @@ import java.sql.SQLException;
 public class ForgeiroDAO {
     String url = "jdbc:postgresql://localhost:5432/jogo"; // URL do banco de dados
         String usuario = "postgres"; // Nome de usuário do PostgreSQL
-        String senha = "postgres"; // Senha do PostgreSQL
+        String senha = "postgresql"; // Senha do PostgreSQL
     
         public void inserirforgeiro (Forgeiro forgeiro) throws SQLException{
             
@@ -122,6 +122,23 @@ public class ForgeiroDAO {
             
             if (linhasAfetadas > 0){
                 System.out.println("Forgeiro atualizado com sucesso!!");}
+            }
+        public void uparforgeiro (Forgeiro forgeiro) throws SQLException{
+                
+        String sql = "UPDATE forgeiro set nivel=nivel+1 where id=?";
+       Conexao conexao = new Conexao();
+        
+            Connection connection =  conexao.conectar();
+            PreparedStatement stmt = connection.prepareStatement(sql);
+           
+           stmt.setInt(1, forgeiro.getNivel());
+           stmt.setInt(2, forgeiro.getId());
+         
+            
+            int linhasAfetadas = stmt.executeUpdate();
+            
+            if (linhasAfetadas > 0){
+                System.out.println("Forgeiro evoluido com sucesso!!");}
             }
         
         public void deletarforgeiro (int id) throws SQLException{

@@ -30,7 +30,7 @@
             <Label fx:id="nome_e" text="Pedra" styleClass="cat-value"/>
             <ImageView fx:id="imagem_e" fitHeight="160.0" preserveRatio="true">
                 <image>
-                    <Image url="@/com/mycompany/jogo/imagens/picareta.png"/>
+                    <Image url="@/com/mycompany/jogo/imagens/Picareta.png"/>
                 </image>
             </ImageView>
         </VBox>

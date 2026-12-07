@@ -134,14 +134,14 @@ if(sele == 1){
  cap.setText("corta mais rapido quanto melhor o seu material");
  val_e.setText("seu valor de compra é igual a seu material * 2,5");
  imagem_e.setImage(new Image(
-            getClass().getResource("imagens/machado.png").toExternalForm()));
+            getClass().getResource("imagens/Machado.png").toExternalForm()));
  }else if(ord == 2){
   nome_e.setText("pá");
  des_e.setText("a pá é o item para as escavações");
  cap.setText("cava mais rapido quanto melhor o seu material");
  val_e.setText("seu valor de compra é igual a seu material * 1,5");
  imagem_e.setImage(new Image(
-            getClass().getResource("imagens/pa.png").toExternalForm()));
+            getClass().getResource("imagens/Pa.png").toExternalForm()));
  }else{
  ord = 0;
   nome_e.setText("picareta");
@@ -149,7 +149,7 @@ if(sele == 1){
  cap.setText("pode minerar rochas com dureza até a sua capacidade + 1");
  val_e.setText("seu valor de compra é igual a seu material * 2,5");
  imagem_e.setImage(new Image(
-            getClass().getResource("imagens/picareta.png").toExternalForm()));
+            getClass().getResource("imagens/Picareta.png").toExternalForm()));
  }
  }
  
@@ -161,21 +161,21 @@ if(sele == 1){
  cap.setText("pode minerar rochas com dureza até a sua capacidade + 1");
  val_e.setText("seu valor de compra é igual a seu material * 2,5");
  imagem_e.setImage(new Image(
-            getClass().getResource("imagens/picareta.png").toExternalForm()));
+            getClass().getResource("imagens/Picareta.png").toExternalForm()));
  }else if(ord == 1){
   nome_e.setText("machado");
  des_e.setText("o machado é o item ultilizado para coletar madeiras");
  cap.setText("corta mais rapido quanto melhor o seu material");
  val_e.setText("seu valor de compra é igual a seu material * 2,5");
  imagem_e.setImage(new Image(
-            getClass().getResource("imagens/machado.png").toExternalForm()));
+            getClass().getResource("imagens/Machado.png").toExternalForm()));
  }else if(ord == 2){
   nome_e.setText("pá");
  des_e.setText("a pá é o item para as escavações");
  cap.setText("cava mais rapido quanto melhor o seu material");
  val_e.setText("seu valor de compra é igual a seu material * 1,5");
  imagem_e.setImage(new Image(
-            getClass().getResource("imagens/pa.png").toExternalForm()));
+            getClass().getResource("imagens/Pa.png").toExternalForm()));
  }else{
  ord = 2;
   nome_e.setText("pá");
@@ -183,7 +183,7 @@ if(sele == 1){
  cap.setText("cava mais rapido quanto melhor o seu material");
  val_e.setText("seu valor de compra é igual a seu material * 1,5");
  imagem_e.setImage(new Image(
-            getClass().getResource("imagens/pa.png").toExternalForm()));
+            getClass().getResource("imagens/Pa.png").toExternalForm()));
  }
  }
  

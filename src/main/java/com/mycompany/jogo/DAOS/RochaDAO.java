@@ -17,13 +17,13 @@ import java.util.List;
 public class RochaDAO {
         String url = "jdbc:postgresql://localhost:5432/jogo"; // URL do banco de dados
         String usuario = "postgres"; // Nome de usuário do PostgreSQL
-        String senha = "postgres"; // Senha do PostgreSQL
+        String senha = "postgresql"; // Senha do PostgreSQL
     
         public void inserirrocha (Rocha rocha) throws SQLException{
             
             
             
-        String sql = "INSERT INTO rocha( nome_roc, tamanho, dureza, quantidade, valor) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO rocha(nome_roc, tamanho, dureza, quantidade, valor, material) VALUES (?, ?, ?, ?, ?, ?)";
        Conexao conexao = new Conexao();
         
             Connection connection =  conexao.conectar();
@@ -34,6 +34,7 @@ public class RochaDAO {
            stmt.setDouble(3, rocha.getDureza());
            stmt.setDouble(4, rocha.getQuantidade());
            stmt.setDouble(5, rocha.getValor());
+           stmt.setInt(6, rocha.getMaterial());
           
           
          

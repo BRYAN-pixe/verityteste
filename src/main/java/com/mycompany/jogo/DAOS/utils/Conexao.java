@@ -15,7 +15,7 @@ import java.sql.SQLException;
 public class Conexao {
       String url = "jdbc:postgresql://localhost:5432/jogo"; // URL do banco de dados
         String usuario = "postgres"; // Nome de usuário do PostgreSQL
-        String senha = "postgres"; // Senha do PostgreSQL
+        String senha = "postgresql"; // Senha do PostgreSQL
         
         public Connection conectar() throws SQLException{
          

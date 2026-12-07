@@ -94,4 +94,12 @@ public class ForgeiroController {
             System.out.println(e);
         } 
 }
+    public void upar(int id, int nivel){
+        Forgeiro forgeiro = new Forgeiro (nivel, id);
+        try{
+        dao.uparforgeiro(forgeiro);
+        }catch(SQLException e) {
+            System.out.println(e);
+        } 
+    }
     }

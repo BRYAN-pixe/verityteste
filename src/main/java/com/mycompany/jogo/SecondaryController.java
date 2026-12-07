@@ -1,5 +1,6 @@
 package com.mycompany.jogo;
 
+import static com.mycompany.jogo.App.personagem;
 import com.mycompany.jogo.classes.Forgeiro;
 import com.mycompany.jogo.controllers.ForgeiroController;
 import java.io.IOException;
@@ -42,10 +43,23 @@ public class SecondaryController {
        Alert aviso = new Alert(AlertType.INFORMATION);
        if (gens.getValue()=="Masculino" || gens.getValue()=="Outro")
        {
-aviso.setTitle("Personagem criada");
+aviso.setTitle("Personagem criado");
 aviso.setHeaderText(null); 
 aviso.setContentText(classe.getValue() + " " + nome.getText() + " criado com sucesso!");
 aviso.showAndWait();
+
+if (classe.getValue()=="Lenhador")
+{
+    forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, gens.getValue());
+}
+else if (classe.getValue()=="Minerador")
+{
+    forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, gens.getValue());
+}
+else if (classe.getValue()=="Forgeiro")
+{
+    forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, gens.getValue());
+}
        }
        else if (gens.getValue()=="Feminino")
        {
@@ -55,6 +69,8 @@ aviso.setTitle("Personagem criada");
 aviso.setHeaderText(null); 
 aviso.setContentText("Lenhadora " + nome.getText() + " Criada com sucesso!");
 aviso.showAndWait();
+
+forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, gens.getValue());
            }
            else if (classe.getValue()=="Forgeiro")
            {
@@ -62,6 +78,8 @@ aviso.setTitle("Personagem criada");
 aviso.setHeaderText(null); 
 aviso.setContentText("Forgeira " + nome.getText() + " criada com sucesso!");
 aviso.showAndWait();
+
+forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, gens.getValue());
            }
            else if (classe.getValue()=="Minerador")
            {
@@ -69,10 +87,12 @@ aviso.setTitle("Personagem criada");
 aviso.setHeaderText(null); 
 aviso.setContentText("Mineradora " + nome.getText() + " criada com sucesso!");
 aviso.showAndWait();
+
+forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, gens.getValue());
            }
        }
        App.setRoot("inicio");
-       forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, gens.getValue());
+       
        }
 
     @FXML
@@ -102,6 +122,38 @@ aviso.showAndWait();
         if (resultado.isPresent()) {
             App.personagem = personagens.get(opcoes.indexOf(resultado.get()));
             App.setRoot("vila");
+        }
+    }
+    
+    
+    @FXML
+    private void deletar() throws IOException {
+     List<Forgeiro> personagens = forgeiroc.listar();
+
+        if (personagens.isEmpty()) {
+            Alert aviso = new Alert(AlertType.INFORMATION);
+            aviso.setTitle("Deletar personagem");
+            aviso.setHeaderText(null);
+            aviso.setContentText("Nenhum personagem encontrado.");
+            aviso.showAndWait();
+            return;
+        }
+
+        List<String> opcoes = new ArrayList<>();
+        for (Forgeiro f : personagens) {
+            opcoes.add(f.getNome() + " (" + f.getClasse() + ") #" + f.getId());
+         
+        }
+
+        ChoiceDialog<String> escolha = new ChoiceDialog<>(opcoes.get(0), opcoes);
+        escolha.setTitle("Deletar jogo");
+        escolha.setHeaderText(null);
+        escolha.setContentText("Remova seu personagem:");
+
+        Optional<String> resultado = escolha.showAndWait();
+        if (resultado.isPresent()) {
+            forgeiroc.deletarforgeiro( );
+            
         }
     }
 }

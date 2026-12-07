@@ -38,6 +38,7 @@ public class BatalhaDAO {
  
     public static String sqlGuardarNoInventario(Rocha rocha) throws SQLException {
         String coluna = rocha.getColuna();
+        
         if (!coluna.matches("[a-z]+")) {
             throw new SQLException("Nome de rocha inválido para o inventário: " + rocha.getNome_roc());
         }

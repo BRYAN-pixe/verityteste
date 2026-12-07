@@ -89,7 +89,7 @@ public class CaveController {
     }
 
     private Image carregarImagem(String nome) {
-        URL url = getClass().getResource("imagens/" + nome.toLowerCase() + ".png");
+        URL url = getClass().getResource("imagens/" + nome + ".png");
         return url == null ? null : new Image(url.toExternalForm());
     }
 

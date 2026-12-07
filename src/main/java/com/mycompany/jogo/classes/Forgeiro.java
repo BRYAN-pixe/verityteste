@@ -35,6 +35,12 @@ public class Forgeiro {
         this.id = id;
     }
 
+    public Forgeiro(int id, int nivel) {
+        this.id = id;
+        this.nivel = nivel;
+    }
+    
+
     public Forgeiro(String nome, double larp, String classe, int nivel, double forca, double velocidade, double capacidade, double energia, String genero) {
         this.nome = nome;
         this.larp = larp;
