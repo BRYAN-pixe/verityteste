@@ -65,7 +65,7 @@ import java.util.List;
         
         public void deletarequipamento (int id) throws SQLException{
                 
-        String sql = "DELETE equipamento where id=?";
+        String sql = "DELETE FROM equipamento where id=?";
        Conexao conexao = new Conexao();
         
             Connection connection =  conexao.conectar();

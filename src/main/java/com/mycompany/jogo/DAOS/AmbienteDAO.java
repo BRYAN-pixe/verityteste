@@ -66,7 +66,7 @@ public class AmbienteDAO {
         
         public void deletarambiente (int id_amb) throws SQLException{
                 
-        String sql = "DELETE ambiente where id_amb=?";
+        String sql = "DELETE FROM ambiente where id_amb=?";
        Conexao conexao = new Conexao();
         
             Connection connection =  conexao.conectar();

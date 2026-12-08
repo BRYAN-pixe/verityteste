@@ -143,7 +143,7 @@ public class ForgeiroDAO {
         
         public void deletarforgeiro (int id) throws SQLException{
                 
-        String sql = "DELETE forgeiro where id=?";
+        String sql = "DELETE FROM forgeiro where id=?";
        Conexao conexao = new Conexao();
         
             Connection connection =  conexao.conectar();

@@ -65,7 +65,7 @@ public class RochaDAO {
         
         public void deletarrocha (int material) throws SQLException{
                 
-        String sql = "DELETE rocha where material=?";
+        String sql = "DELETE FROM rocha where material=?";
        Conexao conexao = new Conexao();
         
             Connection connection =  conexao.conectar();

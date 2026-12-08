@@ -17,6 +17,7 @@ import javafx.scene.control.TextField;
 public class SecondaryController {
     
     ForgeiroController forgeiroc = new ForgeiroController();
+    
 
     @FXML
     private void switchToPrimary() throws IOException {
@@ -152,7 +153,7 @@ forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, g
 
         Optional<String> resultado = escolha.showAndWait();
         if (resultado.isPresent()) {
-            forgeiroc.deletarforgeiro( );
+           forgeiroc.deletarforgeiro(personagens.get(opcoes.indexOf(resultado.get())).getId());
             
         }
     }
