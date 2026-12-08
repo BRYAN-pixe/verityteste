@@ -12,22 +12,25 @@ public class Equipamento {
     private String tipo;
     private double durabilidade;
     private int encantamento;
+    private int dono;
 
-    public Equipamento(int id_equi, String nome_equi, int nivel_equi, String tipo, double durabilidade, int encantamento) {
+    public Equipamento(int id_equi, String nome_equi, int nivel_equi, String tipo, double durabilidade, int encantamento, int dono) {
         this.nome_equi = nome_equi;
         this.nivel_equi = nivel_equi;
         this.id_equi = id_equi;
         this.tipo = tipo;
         this.durabilidade = durabilidade;
         this.encantamento = encantamento;
+        this.dono = dono;
     }
 
-    public Equipamento(String nome_equi, int nivel_equi, String tipo, double durabilidade, int encantamento) {
+    public Equipamento(String nome_equi, int nivel_equi, String tipo, double durabilidade, int encantamento, int dono) {
         this.nome_equi = nome_equi;
         this.nivel_equi = nivel_equi;
         this.tipo = tipo;
         this.durabilidade = durabilidade;
         this.encantamento = encantamento;
+        this.dono = dono;
     }
     
     
@@ -55,6 +58,7 @@ public class Equipamento {
         sb.append(", tipo=").append(tipo);
         sb.append(", durabilidade=").append(durabilidade);
         sb.append(", encantamento=").append(encantamento);
+        sb.append(", dono=").append(dono);
         sb.append('}');
         return sb.toString();
     }
@@ -107,6 +111,14 @@ public class Equipamento {
 
     public void setDurabilidade(double durabilidade) {
         this.durabilidade = durabilidade;
+    }
+
+    public int getDono() {
+        return dono;
+    }
+
+    public void setDono(int dono) {
+        this.dono = dono;
     }
     
     

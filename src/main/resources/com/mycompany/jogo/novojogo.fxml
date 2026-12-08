@@ -45,16 +45,16 @@
          </VBox>
          </HBox>
          <VBox alignment="CENTER" spacing="20.0">
-             <Button text="REMOVER PERSONAGEM"
-            onAction="#deletar"
-            styleClass="salvar"/>
+             
              <Button text="PRONTO"
             onAction="#salvar"
             styleClass="salvar"/>
              <Button text="COMEÇAR JOGO"
             onAction="#comecar"
             styleClass="salvar"/>
-             
+             <Button text="REMOVER PERSONAGEM"
+            onAction="#deletar"
+            styleClass="salvar"/>
          </VBox>
          
   <padding>

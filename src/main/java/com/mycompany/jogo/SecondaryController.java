@@ -2,6 +2,7 @@ package com.mycompany.jogo;
 
 import static com.mycompany.jogo.App.personagem;
 import com.mycompany.jogo.classes.Forgeiro;
+import com.mycompany.jogo.controllers.EquipamentoController;
 import com.mycompany.jogo.controllers.ForgeiroController;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ import javafx.scene.control.TextField;
 public class SecondaryController {
     
     ForgeiroController forgeiroc = new ForgeiroController();
+    EquipamentoController equips = new EquipamentoController();
     
 
     @FXML
@@ -51,16 +53,18 @@ aviso.showAndWait();
 
 if (classe.getValue()=="Lenhador")
 {
-    forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, gens.getValue());
+    forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 5, 6, 4, 20, gens.getValue());
+
 }
 else if (classe.getValue()=="Minerador")
 {
-    forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, gens.getValue());
+    forgeiroc.inserirforgeiro(nome.getText(), 3, classe.getValue(), 1, 5, 3, 4, 30, gens.getValue());
 }
 else if (classe.getValue()=="Forgeiro")
 {
-    forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, gens.getValue());
+    forgeiroc.inserirforgeiro(nome.getText(), 3, classe.getValue(), 1, 5, 3, 6, 20, gens.getValue());
 }
+
        }
        else if (gens.getValue()=="Feminino")
        {
@@ -71,7 +75,7 @@ aviso.setHeaderText(null);
 aviso.setContentText("Lenhadora " + nome.getText() + " Criada com sucesso!");
 aviso.showAndWait();
 
-forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, gens.getValue());
+forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 5, 6, 4, 20, gens.getValue());
            }
            else if (classe.getValue()=="Forgeiro")
            {
@@ -80,7 +84,7 @@ aviso.setHeaderText(null);
 aviso.setContentText("Forgeira " + nome.getText() + " criada com sucesso!");
 aviso.showAndWait();
 
-forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, gens.getValue());
+forgeiroc.inserirforgeiro(nome.getText(), 3, classe.getValue(), 1, 5, 3, 6, 20, gens.getValue());
            }
            else if (classe.getValue()=="Minerador")
            {
@@ -89,9 +93,11 @@ aviso.setHeaderText(null);
 aviso.setContentText("Mineradora " + nome.getText() + " criada com sucesso!");
 aviso.showAndWait();
 
-forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, gens.getValue());
+forgeiroc.inserirforgeiro(nome.getText(), 3, classe.getValue(), 1, 5, 3, 4, 30, gens.getValue());
            }
+ 
        }
+      
        App.setRoot("inicio");
        
        }
@@ -123,6 +129,10 @@ forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 1, 1, 1, 1, g
         if (resultado.isPresent()) {
             App.personagem = personagens.get(opcoes.indexOf(resultado.get()));
             App.setRoot("vila");
+            
+            equips.inserirequipamento("picareta_madeira", -1, "picareta", 1000, 0, personagens.get(opcoes.indexOf(resultado.get())).getId());
+            equips.inserirequipamento("machado_madeira", -1, "machado", 1000, 0, personagens.get(opcoes.indexOf(resultado.get())).getId());
+            equips.inserirequipamento("pa_madeira", -1, "pa", 1000, 0, personagens.get(opcoes.indexOf(resultado.get())).getId());
         }
     }
     

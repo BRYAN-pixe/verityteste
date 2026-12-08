@@ -24,7 +24,7 @@ import java.util.List;
             
             
             
-        String sql = "INSERT INTO equipamento( nome_equi, nivel_equi, tipo, durabilidade, encantamento ) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO equipamento( nome_equi, nivel_equi, tipo, durabilidade, encantamento, dono ) VALUES (?, ?, ?, ?, ?, ?)";
        Conexao conexao = new Conexao();
         
             Connection connection =  conexao.conectar();
@@ -35,6 +35,7 @@ import java.util.List;
            stmt.setString(3, equipamento.getTipo());
            stmt.setDouble(4, equipamento.getDurabilidade());
            stmt.setInt(5, equipamento.getEncantamento());
+           stmt.setInt(6, equipamento.getDono());
           
           
          
@@ -103,7 +104,8 @@ import java.util.List;
                 rs.getInt("nivel_equi"),
                 rs.getString("tipo"),
                 rs.getDouble("durabilidade"),
-                rs.getInt("encantamento")
+                rs.getInt("encantamento"),
+                rs.getInt("dono")        
                 
                         
                 );

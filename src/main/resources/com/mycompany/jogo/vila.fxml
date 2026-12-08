@@ -7,7 +7,7 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.mycompany.jogo.VilaController"
-            style="-fx-background-image: url('/com/mycompany/jogo/imagens/satanas.png'); -fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;">
+            style="-fx-background-image: url('/com/mycompany/jogo/imagens/vila.png'); -fx-background-size: cover; -fx-background-position: top; -fx-background-repeat: no-repeat;">
 
     <stylesheets>
         <URL value="@style.css"/>
