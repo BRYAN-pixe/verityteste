@@ -100,12 +100,11 @@ public class BatalhaController {
 
     public void iniciar(Rocha novaRocha, Forgeiro heroi) {
         rocha = novaRocha;
-        nomeHeroi = heroi == null || heroi.getNome() == null ? "Mineiro" : heroi.getNome();
-        ClasseJogo classe = ClasseJogo.de(heroi == null ? null : heroi.getClasse());
-        int nivel = heroi == null ? 1 : Math.max(heroi.getNivel(), 1);
+        nomeHeroi = heroi.getNome() == null ? "Mineiro" : heroi.getNome();
+        int nivel = Math.max(heroi.getNivel(), 1);
 
-        danoHeroi = classe.dano(nivel);
-        vidaMaxHeroi = classe.vidaMax(nivel);
+        danoHeroi = (int) Math.round(heroi.getForca());
+        vidaMaxHeroi = (int) Math.round(heroi.getEnergia());
         vidaHeroi = vidaMaxHeroi;
         vidaInicialRocha = rocha.vidaNoNivel(nivel);
         vidaRocha = vidaInicialRocha;

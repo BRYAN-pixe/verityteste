@@ -100,6 +100,9 @@ public class Rocha {
     public void setDureza(double dureza) {
         this.dureza = dureza;
     }
+      public double valorDe(int quantidade) {
+        return valor * quantidade;
+    }
 
     public int getVida() {
         return Math.max((int) Math.round(dureza * 10), VIDA_MINIMA);

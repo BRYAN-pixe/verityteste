@@ -37,7 +37,7 @@
 
     <!-- polo oeste -->
     <left>
-        <Button text="FLORESTA" styleClass="local-button" BorderPane.alignment="CENTER_LEFT"/>
+        <Button text="FLORESTA"  onAction="#floresta" styleClass="local-button" BorderPane.alignment="CENTER_LEFT"/>
     </left>
 
     <!-- polo leste -->

@@ -6,6 +6,7 @@ import com.mycompany.jogo.controllers.ForgeiroController;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import javafx.fxml.FXML;
@@ -31,6 +32,9 @@ public class VilaController {
     private void loja() {
         menuLoja.setVisible(true);
         menuLoja.setManaged(true);
+    }
+    @FXML private void floresta() throws IOException{
+    App.setRoot("floresta");
     }
 
     @FXML
@@ -81,7 +85,8 @@ public class VilaController {
         }
 
         if (forgeiroc.venderDoInventario(idPersonagem, rocha, quantidade.get())) {
-            aviso("Você vendeu " + quantidade.get() + " de " + rocha.getNome_roc() + ".");
+            String ganho = String.format(Locale.forLanguageTag("pt-BR"), "R$ %.2f", rocha.valorDe(quantidade.get()));
+            aviso("Você vendeu " + quantidade.get() + " de " + rocha.getNome_roc() + " e recebeu " + ganho + ".");
         } else {
             aviso("Não foi possível vender: quantidade insuficiente no inventário.");
         }

@@ -78,7 +78,7 @@ public class ForgeiroDAO {
             if (!coluna.matches("[a-z]+")) {
                 throw new SQLException("Nome de rocha inválido para o inventário: " + rocha.getNome_roc());
             }
-            return "UPDATE inventario SET " + coluna + " = " + coluna + " - ? WHERE id = ? AND " + coluna + " >= ?";
+            return "UPDATE inventario SET " + coluna + " = " + coluna + " - ?, dinheiro = dinheiro + ? WHERE id = ? AND " + coluna + " >= ?";
         }
 
         public boolean venderDoInventario(int idForgeiro, Rocha rocha, int quantidade) throws SQLException{
@@ -90,8 +90,9 @@ public class ForgeiroDAO {
             try (Connection connection = new Conexao().conectar();
                  PreparedStatement stmt = connection.prepareStatement(sql)) {
                 stmt.setInt(1, quantidade);
-                stmt.setInt(2, idForgeiro);
-                stmt.setInt(3, quantidade);
+                stmt.setDouble(2, rocha.valorDe(quantidade));
+                stmt.setInt(3, idForgeiro);
+                stmt.setInt(4, quantidade);
                 return stmt.executeUpdate() > 0;
             }
         }
