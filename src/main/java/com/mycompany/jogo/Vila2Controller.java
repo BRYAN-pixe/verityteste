@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.jogo;
 
 import com.mycompany.jogo.controllers.BatalhaController;
@@ -48,10 +44,14 @@ public class Vila2Controller {
     @FXML private void grande() { iniciar(Tamanho.GRANDE); }
 
     private void iniciar(Tamanho tamanho) {
-        if (batalha.iniciarArvore(tamanho, App.personagem)) {
+        if (batalha.iniciarArvore(tamanho, App.personagem, App.equipamento)) {
             lblAviso.setText("");
             txtLog.clear();
             log(batalha.getMensagem());
+            if (batalha.getEquipamento() != null) {
+                log("Equipamento: " + batalha.getEquipamento().getNome_equi()
+                        + " (durabilidade " + batalha.getDurabilidade() + ")");
+            }
             mostrar(painelArvores, false);
             mostrar(painelBatalha, true);
             atualizarTela();
@@ -74,6 +74,9 @@ public class Vila2Controller {
         }
         encerrada = true;
 
+        boolean desgasteSalvo = batalha.salvarDesgaste();
+        String erroDesgaste = desgasteSalvo ? "" : "\n" + batalha.getMensagem();
+
         String texto;
         if (batalha.getEstado() == Estado.VITORIA) {
             int madeira = batalha.getMadeiraGanha();
@@ -85,6 +88,8 @@ public class Vila2Controller {
         } else {
             texto = "Você perdeu a batalha e saiu da floresta.";
         }
+
+        texto += erroDesgaste;
 
         Alert aviso = new Alert(AlertType.INFORMATION);
         aviso.setTitle("Fim da batalha");
@@ -104,7 +109,8 @@ public class Vila2Controller {
                 + batalha.getVidaHeroi() + " / " + batalha.getVidaMaxHeroi());
         barHeroi.setProgress(proporcao(batalha.getVidaHeroi(), batalha.getVidaMaxHeroi()));
 
-        btnAtacar.setText("ATACAR\n-" + batalha.getDanoHeroi() + " vida | " + batalha.getCusto() + " energia");
+        btnAtacar.setText("ATACAR\n-" + batalha.getDanoHeroi() + " vida | " + batalha.getCusto() + " energia"
+                + (batalha.getEquipamento() != null ? " | 1 durabilidade" : ""));
         btnAtacar.setDisable(batalha.getEstado() != Estado.EM_ANDAMENTO);
     }
 

@@ -85,6 +85,29 @@ import java.util.List;
             System.out.println("Nenhum equipamento foi encontrado com o ID: " + id);
         }
             }
+        public List<Equipamento> listarPorDono(int dono) throws SQLException{
+             String sql = "SELECT * FROM equipamento WHERE dono = ? ORDER BY id_equi";
+             List<Equipamento> lista = new ArrayList<>();
+
+             try (Connection connection = new Conexao().conectar();
+                  PreparedStatement stmt = connection.prepareStatement(sql)) {
+                 stmt.setInt(1, dono);
+
+                 try (ResultSet rs = stmt.executeQuery()) {
+                     while (rs.next()) {
+                         lista.add(new Equipamento(
+                                 rs.getInt("id_equi"),
+                                 rs.getString("nome_equi"),
+                                 rs.getInt("nivel_equi"),
+                                 rs.getString("tipo"),
+                                 rs.getDouble("durabilidade"),
+                                 rs.getInt("encantamento"),
+                                 rs.getInt("dono")));
+                     }
+                 }
+             }
+             return lista;
+         }
 
         
          public  List<Equipamento> Listagem() throws SQLException{

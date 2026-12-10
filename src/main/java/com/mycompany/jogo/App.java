@@ -1,5 +1,6 @@
 package com.mycompany.jogo;
 
+import com.mycompany.jogo.classes.Equipamento;
 import com.mycompany.jogo.classes.Forgeiro;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -16,6 +17,7 @@ public class App extends Application {
 
     private static Scene scene;
     public static String imagems;
+    public static Equipamento equipamento;
     public static Forgeiro personagem;   // personagem escolhido em "Começar jogo"
 
     @Override

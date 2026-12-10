@@ -2,6 +2,7 @@ package com.mycompany.jogo.controllers;
 
 import com.mycompany.jogo.DAOS.BatalhaDAO;
 import com.mycompany.jogo.classes.ClasseJogo;
+import com.mycompany.jogo.classes.Equipamento;
 import com.mycompany.jogo.classes.Forgeiro;
 import com.mycompany.jogo.classes.Rocha;
 import java.sql.SQLException;
@@ -43,6 +44,9 @@ public class BatalhaController {
     private int danoHeroi;
     private int vidaHeroi;
     private Tamanho arvore;
+    private Equipamento equipamento;
+    private int durabilidade;
+    private int golpesDados;
     private int vidaMaxHeroi;
     private int vidaRocha;
     private int vidaInicialRocha;
@@ -91,6 +95,14 @@ public class BatalhaController {
 
     
     public boolean iniciarBatalha(String nomeRocha, Forgeiro heroi) {
+        return iniciarBatalha(nomeRocha, heroi, null);
+    }
+
+    public boolean iniciarBatalha(String nomeRocha, Forgeiro heroi, Equipamento equipamento) {
+        if (heroi == null) {
+            mensagem = "Nenhum personagem foi escolhido.";
+            return false;
+        }
         String procurado = normalizar(nomeRocha);
         if (procurado.isEmpty()) {
             mensagem = "Escolha uma rocha.";
@@ -108,7 +120,7 @@ public class BatalhaController {
 
         for (Rocha r : rochas) {
             if (normalizar(r.getNome_roc()).equals(procurado)) {
-                iniciar(r, heroi);
+                iniciar(r, heroi, equipamento);
                 return true;
             }
         }
@@ -117,13 +129,14 @@ public class BatalhaController {
     }
 
     public void iniciar(Rocha novaRocha, Forgeiro heroi) {
-        rocha = novaRocha;
-        nomeHeroi = heroi.getNome() == null ? "Mineiro" : heroi.getNome();
-        int nivel = Math.max(heroi.getNivel(), 1);
+        iniciar(novaRocha, heroi, null);
+    }
 
-        danoHeroi = (int) Math.round(heroi.getForca());
-        vidaMaxHeroi = (int) Math.round(heroi.getEnergia());
-        vidaHeroi = vidaMaxHeroi;
+    public void iniciar(Rocha novaRocha, Forgeiro heroi, Equipamento equipamento) {
+        rocha = novaRocha;
+        arvore = null;
+        int nivel = prepararHeroi(heroi, equipamento);
+
         vidaInicialRocha = rocha.vidaNoNivel(nivel);
         vidaRocha = vidaInicialRocha;
         estado = Estado.EM_ANDAMENTO;
@@ -131,13 +144,17 @@ public class BatalhaController {
     }
 
     public boolean iniciarArvore(Tamanho tamanho, Forgeiro heroi) {
+        return iniciarArvore(tamanho, heroi, null);
+    }
+
+    public boolean iniciarArvore(Tamanho tamanho, Forgeiro heroi, Equipamento equipamento) {
         if (heroi == null) {
             mensagem = "Nenhum personagem foi escolhido.";
             return false;
         }
         rocha = null;
         arvore = tamanho;
-        int nivel = prepararHeroi(heroi);
+        int nivel = prepararHeroi(heroi, equipamento);
 
         vidaInicialRocha = VIDA_ARVORE * tamanho.getMultiplicador() * (1 + nivel / 5);
         vidaRocha = vidaInicialRocha;
@@ -146,9 +163,15 @@ public class BatalhaController {
         return true;
     }
 
-    private int prepararHeroi(Forgeiro heroi) {
+    private int prepararHeroi(Forgeiro heroi, Equipamento equipamento) {
+        this.equipamento = equipamento;
         nomeHeroi = heroi.getNome() == null ? "Mineiro" : heroi.getNome();
-        danoHeroi = (int) Math.round(heroi.getForca());
+
+        int capacidade = equipamento == null ? 0 : equipamento.getNivel_equi();
+        danoHeroi = Math.max((int) Math.round(heroi.getForca() + capacidade), 0);
+        durabilidade = equipamento == null ? 0 : (int) Math.floor(equipamento.getDurabilidade());
+        golpesDados = 0;
+
         vidaMaxHeroi = (int) Math.round(heroi.getEnergia());
         vidaHeroi = vidaMaxHeroi;
         return Math.max(heroi.getNivel(), 1);
@@ -169,15 +192,28 @@ public class BatalhaController {
             return mensagem;
         }
 
+        String tipo = arvore != null ? "árvore" : "rocha";
+        String nome = arvore != null ? arvore.getNome() : rocha.getNome_roc();
+
+        if (equipamento != null && durabilidade < 1) {
+            estado = Estado.DERROTA;
+            mensagem = "O equipamento " + equipamento.getNome_equi() + " quebrou e a " + tipo + " resistiu!";
+            return mensagem;
+        }
+
         int custo = getCusto();
         vidaHeroi -= custo;
         vidaRocha -= danoHeroi;
 
-        String tipo = arvore != null ? "árvore" : "rocha";
-        String nome = arvore != null ? arvore.getNome() : rocha.getNome_roc();
+        String desgaste = "";
+        if (equipamento != null) {
+            durabilidade--;
+            golpesDados++;
+            desgaste = ", -1 de durabilidade (" + durabilidade + " restantes)";
+        }
 
         StringBuilder log = new StringBuilder(nomeHeroi + " golpeia a " + tipo + " " + nome
-                + ": -" + danoHeroi + " de vida da " + tipo + ", -" + custo + " de energia. "
+                + ": -" + danoHeroi + " de vida da " + tipo + ", -" + custo + " de energia" + desgaste + ". "
                 + Character.toUpperCase(tipo.charAt(0)) + tipo.substring(1) + " com " + getVidaRocha() + " de vida.");
 
         if (vidaRocha <= 0) {
@@ -187,12 +223,30 @@ public class BatalhaController {
         } else if (vidaHeroi < custo) {
             estado = Estado.DERROTA;
             log.append("\n").append(nomeHeroi).append(" ficou sem energia e a ").append(tipo).append(" resistiu!");
+        } else if (equipamento != null && durabilidade < 1) {
+            estado = Estado.DERROTA;
+            log.append("\nO equipamento ").append(equipamento.getNome_equi())
+               .append(" quebrou e a ").append(tipo).append(" resistiu!");
         }
         mensagem = log.toString();
         return mensagem;
     }
 
-   
+    public boolean salvarDesgaste() {
+        if (equipamento == null || golpesDados == 0) {
+            return true;
+        }
+        try {
+            dao.gastarDurabilidade(equipamento.getId_equi(), golpesDados);
+            golpesDados = 0;
+            return true;
+        } catch (SQLException e) {
+            System.out.println(e);
+            mensagem = "Erro ao salvar o desgaste do equipamento: " + e.getMessage();
+            return false;
+        }
+    }
+
     public boolean guardarNoInventario(int idPersonagem) {
         if (estado != Estado.VITORIA || rocha == null) {
             mensagem = "Só é possível guardar a rocha depois de vencer a batalha.";
@@ -223,6 +277,9 @@ public class BatalhaController {
             return false;
         }
     }
+
+    public Equipamento getEquipamento() { return equipamento; }
+    public int getDurabilidade() { return durabilidade; }
 
     public int getMadeiraGanha() { return arvore == null ? 0 : arvore.getMultiplicador(); }
 

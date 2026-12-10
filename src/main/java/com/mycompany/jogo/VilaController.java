@@ -1,7 +1,9 @@
 package com.mycompany.jogo;
 
+import com.mycompany.jogo.classes.Equipamento;
 import com.mycompany.jogo.classes.Rocha;
 import com.mycompany.jogo.controllers.BatalhaController;
+import com.mycompany.jogo.controllers.EquipamentoController;
 import com.mycompany.jogo.controllers.ForgeiroController;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -20,12 +22,46 @@ public class VilaController {
 
     ForgeiroController forgeiroc = new ForgeiroController();
     BatalhaController batalha = new BatalhaController();
+    EquipamentoController equipamentoc = new EquipamentoController();
 
     @FXML private HBox menuLoja;
 
     @FXML
     private void caverna() throws IOException {
-        App.setRoot("mines");
+        if (escolherEquipamento("picareta", "Qual picareta você quer usar?")) {
+            App.setRoot("mines");
+        }
+    }
+
+    private boolean escolherEquipamento(String tipo, String pergunta) {
+        App.equipamento = null;
+        if (App.personagem == null) {
+            return true;
+        }
+
+        List<Equipamento> disponiveis = new ArrayList<>();
+        List<String> opcoes = new ArrayList<>();
+        for (Equipamento e : equipamentoc.listarPorDono(App.personagem.getId())) {
+            if (e.getTipo() != null && e.getTipo().equalsIgnoreCase(tipo)) {
+                disponiveis.add(e);
+                opcoes.add(e.getNome_equi() + " #" + e.getId_equi()
+                        + " (capacidade " + e.getNivel_equi() + ", durabilidade " + (int) e.getDurabilidade() + ")");
+            }
+        }
+        if (opcoes.isEmpty()) {
+            return true;
+        }
+
+        ChoiceDialog<String> escolha = new ChoiceDialog<>(opcoes.get(0), opcoes);
+        escolha.setTitle("Equipamento");
+        escolha.setHeaderText(null);
+        escolha.setContentText(pergunta);
+        Optional<String> escolhido = escolha.showAndWait();
+        if (!escolhido.isPresent()) {
+            return false;
+        }
+        App.equipamento = disponiveis.get(opcoes.indexOf(escolhido.get()));
+        return true;
     }
 
     @FXML
@@ -34,7 +70,9 @@ public class VilaController {
         menuLoja.setManaged(true);
     }
     @FXML private void floresta() throws IOException{
-    App.setRoot("floresta");
+        if (escolherEquipamento("machado", "Qual machado você quer usar?")) {
+            App.setRoot("floresta");
+        }
     }
 
     @FXML

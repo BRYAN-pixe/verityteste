@@ -94,10 +94,14 @@ public class CaveController {
     }
 
     private void iniciarBatalha(String nome) {
-        if (batalha.iniciarBatalha(nome, App.personagem)) {
+        if (batalha.iniciarBatalha(nome, App.personagem, App.equipamento)) {
             lblAviso.setText("");
             txtLog.clear();
             log(batalha.getMensagem());
+            if (batalha.getEquipamento() != null) {
+                log("Equipamento: " + batalha.getEquipamento().getNome_equi()
+                        + " (durabilidade " + batalha.getDurabilidade() + ")");
+            }
             imgRocha.setImage(carregarImagem(nome));
             mostrar(painelRochas, false);
             mostrar(painelBatalha, true);
@@ -125,6 +129,9 @@ public class CaveController {
         }
         encerrada = true;
 
+        boolean desgasteSalvo = batalha.salvarDesgaste();
+        String erroDesgaste = desgasteSalvo ? "" : "\n" + batalha.getMensagem();
+
         String texto;
         if (batalha.getEstado() == Estado.VITORIA) {
             String nome = batalha.getNomeRocha();
@@ -139,6 +146,8 @@ public class CaveController {
         } else {
             texto = "Você perdeu a batalha e saiu da caverna.";
         }
+
+        texto += erroDesgaste;
 
         Alert aviso = new Alert(AlertType.INFORMATION);
         aviso.setTitle("Fim da batalha");
@@ -159,7 +168,8 @@ public class CaveController {
                 + batalha.getVidaHeroi() + " / " + batalha.getVidaMaxHeroi());
         barHeroi.setProgress(proporcao(batalha.getVidaHeroi(), batalha.getVidaMaxHeroi()));
 
-        btnAtacar.setText("ATACAR\n-" + batalha.getDanoHeroi() + " vida | " + batalha.getCusto() + " energia");
+        btnAtacar.setText("ATACAR\n-" + batalha.getDanoHeroi() + " vida | " + batalha.getCusto() + " energia"
+                + (batalha.getEquipamento() != null ? " | 1 durabilidade" : ""));
         btnAtacar.setDisable(batalha.getEstado() != Estado.EM_ANDAMENTO);
     }
 

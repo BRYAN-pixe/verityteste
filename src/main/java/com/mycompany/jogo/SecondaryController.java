@@ -101,7 +101,7 @@ forgeiroc.inserirforgeiro(nome.getText(), 3, classe.getValue(), 1, 5, 3, 4, 30, 
        }
       
        App.setRoot("inicio");
-       
+      
        }
 
     @FXML

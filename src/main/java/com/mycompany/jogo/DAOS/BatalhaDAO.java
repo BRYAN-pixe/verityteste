@@ -84,4 +84,15 @@ public class BatalhaDAO {
             throw e;
         }
     }
+
+    public void gastarDurabilidade(int idEquipamento, int quantidade) throws SQLException {
+        String sql = "UPDATE equipamento SET durabilidade = GREATEST(durabilidade - ?, 0) WHERE id_equi = ?";
+
+        try (Connection connection = new Conexao().conectar();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, quantidade);
+            stmt.setInt(2, idEquipamento);
+            stmt.executeUpdate();
+        }
+    }
 }

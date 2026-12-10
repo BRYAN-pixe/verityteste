@@ -4,6 +4,7 @@ import com.mycompany.jogo.DAOS.EquipamentoDAO;
 import com.mycompany.jogo.classes.Equipamento;
 import com.mycompany.jogo.classes.Forgeiro;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -46,6 +47,15 @@ public class EquipamentoController {
     }
        
     
+    public List<Equipamento> listarPorDono(int dono){
+        try{
+            return dao.listarPorDono(dono);
+        }catch(SQLException e) {
+            System.out.println(e);
+            return new ArrayList<>();
+        }
+    }
+
     public void Listagem(){
         
         
