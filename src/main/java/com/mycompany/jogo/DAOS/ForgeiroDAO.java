@@ -33,11 +33,11 @@ public class ForgeiroDAO {
            stmt.setString(1, forgeiro.getNome());
            stmt.setDouble(2, forgeiro.getLarp());
            stmt.setString(3, forgeiro.getClasse());
-           stmt.setDouble(4, forgeiro.getVelocidade());
+           stmt.setInt(4, forgeiro.getNivel());
            stmt.setDouble(5, forgeiro.getForca());
-           stmt.setDouble(6, forgeiro.getCapacidade());
-           stmt.setDouble(7, forgeiro.getEnergia());
-           stmt.setInt(8, forgeiro.getNivel());
+           stmt.setDouble(6, forgeiro.getVelocidade());
+           stmt.setDouble(7, forgeiro.getCapacidade());
+           stmt.setDouble(8, forgeiro.getEnergia());
            stmt.setString(9, forgeiro.getGenero());
           
          

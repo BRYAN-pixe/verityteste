@@ -15,8 +15,25 @@ import java.util.Random;
 public class BatalhaController {
 
     public enum Estado { SEM_BATALHA, EM_ANDAMENTO, VITORIA, DERROTA }
+    
+      public enum Tamanho {
+        PEQUENA("pequena", 1), MEDIA("média", 2), GRANDE("grande", 4);
+
+        private final String nome;
+        private final int multiplicador;
+
+        Tamanho(String nome, int multiplicador) {
+            this.nome = nome;
+            this.multiplicador = multiplicador;
+        }
+
+        public String getNome() { return nome; }
+        public int getMultiplicador() { return multiplicador; }
+    }
 
     public static final int CUSTO_GOLPE = 8;
+    public static final int VIDA_ARVORE = 30;
+    public static final int CUSTO_ARVORE = 1;
 
     private final BatalhaDAO dao;
     private final Random random;
@@ -25,6 +42,7 @@ public class BatalhaController {
     private String nomeHeroi;
     private int danoHeroi;
     private int vidaHeroi;
+    private Tamanho arvore;
     private int vidaMaxHeroi;
     private int vidaRocha;
     private int vidaInicialRocha;
@@ -112,8 +130,35 @@ public class BatalhaController {
         mensagem = "A rocha " + rocha.getNome_roc() + " bloqueia o caminho! (" + vidaRocha + " de vida)";
     }
 
+    public boolean iniciarArvore(Tamanho tamanho, Forgeiro heroi) {
+        if (heroi == null) {
+            mensagem = "Nenhum personagem foi escolhido.";
+            return false;
+        }
+        rocha = null;
+        arvore = tamanho;
+        int nivel = prepararHeroi(heroi);
+
+        vidaInicialRocha = VIDA_ARVORE * tamanho.getMultiplicador() * (1 + nivel / 5);
+        vidaRocha = vidaInicialRocha;
+        estado = Estado.EM_ANDAMENTO;
+        mensagem = "A árvore " + tamanho.getNome() + " bloqueia o caminho! (" + vidaRocha + " de vida)";
+        return true;
+    }
+
+    private int prepararHeroi(Forgeiro heroi) {
+        nomeHeroi = heroi.getNome() == null ? "Mineiro" : heroi.getNome();
+        danoHeroi = (int) Math.round(heroi.getForca());
+        vidaMaxHeroi = (int) Math.round(heroi.getEnergia());
+        vidaHeroi = vidaMaxHeroi;
+        return Math.max(heroi.getNivel(), 1);
+    }
+
 
     public int getCusto() {
+        if (arvore != null) {
+            return CUSTO_ARVORE;
+        }
         int dureza = rocha == null ? 0 : (int) Math.round(rocha.getDureza());
         return (CUSTO_GOLPE * (10 + dureza) + 9) / 10;
     }
@@ -128,16 +173,20 @@ public class BatalhaController {
         vidaHeroi -= custo;
         vidaRocha -= danoHeroi;
 
-        StringBuilder log = new StringBuilder(nomeHeroi + " golpeia a rocha " + rocha.getNome_roc()
-                + ": -" + danoHeroi + " de vida da rocha, -" + custo + " de energia. "
-                + "Rocha com " + getVidaRocha() + " de vida.");
+        String tipo = arvore != null ? "árvore" : "rocha";
+        String nome = arvore != null ? arvore.getNome() : rocha.getNome_roc();
+
+        StringBuilder log = new StringBuilder(nomeHeroi + " golpeia a " + tipo + " " + nome
+                + ": -" + danoHeroi + " de vida da " + tipo + ", -" + custo + " de energia. "
+                + Character.toUpperCase(tipo.charAt(0)) + tipo.substring(1) + " com " + getVidaRocha() + " de vida.");
 
         if (vidaRocha <= 0) {
             estado = Estado.VITORIA;
-            log.append("\nA rocha ").append(rocha.getNome_roc()).append(" foi quebrada!");
+            log.append("\nA ").append(tipo).append(" ").append(nome)
+               .append(arvore != null ? " foi derrubada!" : " foi quebrada!");
         } else if (vidaHeroi < custo) {
             estado = Estado.DERROTA;
-            log.append("\n").append(nomeHeroi).append(" ficou sem energia e a rocha resistiu!");
+            log.append("\n").append(nomeHeroi).append(" ficou sem energia e a ").append(tipo).append(" resistiu!");
         }
         mensagem = log.toString();
         return mensagem;
@@ -160,13 +209,35 @@ public class BatalhaController {
     }
 
 
+    public boolean guardarMadeira(int idPersonagem) {
+        if (estado != Estado.VITORIA || arvore == null) {
+            mensagem = "Só é possível guardar a madeira depois de derrubar uma árvore.";
+            return false;
+        }
+        try {
+            dao.guardarMadeira(idPersonagem, getMadeiraGanha());
+            return true;
+        } catch (SQLException e) {
+            System.out.println(e);
+            mensagem = "Erro ao guardar a madeira: " + e.getMessage();
+            return false;
+        }
+    }
+
+    public int getMadeiraGanha() { return arvore == null ? 0 : arvore.getMultiplicador(); }
+
     public Estado getEstado() { return estado; }
     public String getMensagem() { return mensagem; }
     public String getNomeHeroi() { return nomeHeroi; }
     public int getDanoHeroi() { return danoHeroi; }
     public int getVidaHeroi() { return Math.max(vidaHeroi, 0); }
     public int getVidaMaxHeroi() { return vidaMaxHeroi; }
-    public String getNomeRocha() { return rocha == null ? "" : rocha.getNome_roc(); }
+    public String getNomeRocha() {
+        if (arvore != null) {
+            return "Árvore " + arvore.getNome();
+        }
+        return rocha == null ? "" : rocha.getNome_roc();
+    }
     public int getVidaRocha() { return Math.max(vidaRocha, 0); }
     public int getVidaInicialRocha() { return vidaInicialRocha; }
 

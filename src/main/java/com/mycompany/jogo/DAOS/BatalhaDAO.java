@@ -64,4 +64,24 @@ public class BatalhaDAO {
             throw e;
         }
     }
+    public void guardarMadeira(int idPersonagem, int quantidade) throws SQLException {
+        String sql = "INSERT INTO inventario (id, madeira) VALUES (?, ?) "
+                   + "ON CONFLICT (id) DO UPDATE SET madeira = inventario.madeira + ?";
+
+        try (Connection connection = new Conexao().conectar();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, idPersonagem);
+            stmt.setInt(2, quantidade);
+            stmt.setInt(3, quantidade);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            if ("42P01".equals(e.getSQLState())) {
+                throw new SQLException("Tabela inventario não encontrada. Execute o script banco_jogo.sql no banco.", e);
+            }
+            if ("42703".equals(e.getSQLState())) {
+                throw new SQLException("A tabela inventario não tem a coluna madeira. Execute o script banco_jogo.sql no banco.", e);
+            }
+            throw e;
+        }
+    }
 }

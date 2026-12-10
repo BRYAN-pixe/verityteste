@@ -53,16 +53,18 @@ aviso.showAndWait();
 
 if (classe.getValue()=="Lenhador")
 {
-    forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 5, 6, 4, 20, gens.getValue());
+    forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 6, 5, 4, 20, gens.getValue());
+    
 
 }
 else if (classe.getValue()=="Minerador")
 {
     forgeiroc.inserirforgeiro(nome.getText(), 3, classe.getValue(), 1, 5, 3, 4, 30, gens.getValue());
+   
 }
 else if (classe.getValue()=="Forgeiro")
 {
-    forgeiroc.inserirforgeiro(nome.getText(), 3, classe.getValue(), 1, 5, 3, 6, 20, gens.getValue());
+    forgeiroc.inserirforgeiro(nome.getText(), 3, classe.getValue(), 1, 3, 5, 6, 20, gens.getValue());
 }
 
        }
@@ -75,7 +77,7 @@ aviso.setHeaderText(null);
 aviso.setContentText("Lenhadora " + nome.getText() + " Criada com sucesso!");
 aviso.showAndWait();
 
-forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 5, 6, 4, 20, gens.getValue());
+forgeiroc.inserirforgeiro(nome.getText(), 1, classe.getValue(), 1, 6, 5, 4, 20, gens.getValue());
            }
            else if (classe.getValue()=="Forgeiro")
            {
@@ -84,7 +86,7 @@ aviso.setHeaderText(null);
 aviso.setContentText("Forgeira " + nome.getText() + " criada com sucesso!");
 aviso.showAndWait();
 
-forgeiroc.inserirforgeiro(nome.getText(), 3, classe.getValue(), 1, 5, 3, 6, 20, gens.getValue());
+forgeiroc.inserirforgeiro(nome.getText(), 3, classe.getValue(), 1, 3, 5, 6, 20, gens.getValue());
            }
            else if (classe.getValue()=="Minerador")
            {
