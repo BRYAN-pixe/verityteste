@@ -104,6 +104,10 @@ public class Rocha {
         return valor * quantidade;
     }
 
+    public Equipamento criarEquipamento(String tipo, int dono) {
+        return new Equipamento(tipo + "_" + nome_roc.toLowerCase(), (int) Math.round(dureza), tipo, valor * 10, 0, dono);
+    }
+
     public int getVida() {
         return Math.max((int) Math.round(dureza * 10), VIDA_MINIMA);
     }

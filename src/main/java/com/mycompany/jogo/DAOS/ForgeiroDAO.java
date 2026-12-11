@@ -1,6 +1,7 @@
 package com.mycompany.jogo.DAOS;
 
 import com.mycompany.jogo.DAOS.utils.Conexao;
+import com.mycompany.jogo.classes.Equipamento;
 import com.mycompany.jogo.classes.Forgeiro;
 import com.mycompany.jogo.classes.Rocha;
 import java.sql.Connection;
@@ -73,11 +74,16 @@ public class ForgeiroDAO {
         }
 
         
-        public static String sqlVenderDoInventario(Rocha rocha) throws SQLException{
+        private static String colunaDe(Rocha rocha) throws SQLException{
             String coluna = rocha.getColuna();
             if (!coluna.matches("[a-z]+")) {
                 throw new SQLException("Nome de rocha inválido para o inventário: " + rocha.getNome_roc());
             }
+            return coluna;
+        }
+
+        public static String sqlVenderDoInventario(Rocha rocha) throws SQLException{
+            String coluna = colunaDe(rocha);
             return "UPDATE inventario SET " + coluna + " = " + coluna + " - ?, dinheiro = dinheiro + ? WHERE id = ? AND " + coluna + " >= ?";
         }
 
@@ -94,6 +100,48 @@ public class ForgeiroDAO {
                 stmt.setInt(3, idForgeiro);
                 stmt.setInt(4, quantidade);
                 return stmt.executeUpdate() > 0;
+            }
+        }
+
+        public static String sqlForjarGastar(Rocha rocha) throws SQLException{
+            String coluna = colunaDe(rocha);
+            return "UPDATE inventario SET " + coluna + " = " + coluna + " - ?, madeira = madeira - ? WHERE id = ? AND " + coluna + " >= ? AND madeira >= ?";
+        }
+
+        public boolean forjar(int idForgeiro, Rocha rocha, String tipo, int qtdRocha, int qtdMadeira) throws SQLException{
+            String gastar = sqlForjarGastar(rocha);
+            String criar = "INSERT INTO equipamento( nome_equi, nivel_equi, tipo, durabilidade, encantamento, dono ) VALUES (?, ?, ?, ?, ?, ?)";
+            Equipamento novo = rocha.criarEquipamento(tipo, idForgeiro);
+
+            try (Connection connection = new Conexao().conectar()) {
+                connection.setAutoCommit(false);
+                try {
+                    try (PreparedStatement stmt = connection.prepareStatement(gastar)) {
+                        stmt.setInt(1, qtdRocha);
+                        stmt.setInt(2, qtdMadeira);
+                        stmt.setInt(3, idForgeiro);
+                        stmt.setInt(4, qtdRocha);
+                        stmt.setInt(5, qtdMadeira);
+                        if (stmt.executeUpdate() == 0) {
+                            connection.rollback();
+                            return false;
+                        }
+                    }
+                    try (PreparedStatement stmt = connection.prepareStatement(criar)) {
+                        stmt.setString(1, novo.getNome_equi());
+                        stmt.setInt(2, novo.getNivel_equi());
+                        stmt.setString(3, novo.getTipo());
+                        stmt.setDouble(4, novo.getDurabilidade());
+                        stmt.setInt(5, novo.getEncantamento());
+                        stmt.setInt(6, novo.getDono());
+                        stmt.executeUpdate();
+                    }
+                    connection.commit();
+                    return true;
+                } catch (SQLException e) {
+                    connection.rollback();
+                    throw e;
+                }
             }
         }
 

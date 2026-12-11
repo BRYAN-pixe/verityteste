@@ -41,8 +41,8 @@
     </left>
 
     <!-- polo leste -->
-    <right>
-        <Button text="FORJA" styleClass="local-button" BorderPane.alignment="CENTER_RIGHT"/>
+   <right>
+        <Button text="FORJA" onAction="#forja" styleClass="local-button" BorderPane.alignment="CENTER_RIGHT"/>
     </right>
 
 </BorderPane>

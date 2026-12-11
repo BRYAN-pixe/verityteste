@@ -16,6 +16,9 @@ import java.util.Map;
  * @author Bryan
  */
 public class ForgeiroController {
+     public static final int ROCHAS_PARA_FORJAR = 3;
+     public static final int MADEIRA_PARA_FORJAR = 10;
+
      ForgeiroDAO dao = new ForgeiroDAO();
 
     public ForgeiroController() {
@@ -65,6 +68,15 @@ public class ForgeiroController {
     public boolean venderDoInventario(int idForgeiro, Rocha rocha, int quantidade){
         try{
             return dao.venderDoInventario(idForgeiro, rocha, quantidade);
+        }catch(SQLException e) {
+            System.out.println(e);
+            return false;
+        }
+    }
+
+    public boolean forjar(int idForgeiro, Rocha rocha, String tipo){
+        try{
+            return dao.forjar(idForgeiro, rocha, tipo, ROCHAS_PARA_FORJAR, MADEIRA_PARA_FORJAR);
         }catch(SQLException e) {
             System.out.println(e);
             return false;
