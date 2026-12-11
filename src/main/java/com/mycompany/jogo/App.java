@@ -2,6 +2,9 @@ package com.mycompany.jogo;
 
 import com.mycompany.jogo.classes.Equipamento;
 import com.mycompany.jogo.classes.Forgeiro;
+import com.mycompany.jogo.classes.Caverna;
+import java.util.ArrayList;
+import java.util.List;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -19,6 +22,8 @@ public class App extends Application {
     public static String imagems;
     public static Equipamento equipamento;
     public static Forgeiro personagem;   // personagem escolhido em "Começar jogo"
+    public static List<Caverna> cavernasDisponiveis = new ArrayList<>();
+    public static Caverna cavernaSelecionada;
 
     @Override
     public void start(Stage stage) throws IOException {

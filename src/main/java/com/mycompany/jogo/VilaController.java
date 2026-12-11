@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
@@ -24,16 +25,20 @@ public class VilaController {
     BatalhaController batalha = new BatalhaController();
     EquipamentoController equipamentoc = new EquipamentoController();
 
+      Random random = new Random();
+
+        int numero = random.nextInt(100) + 1;
+
     @FXML private HBox menuLoja;
 
     @FXML
     private void caverna() throws IOException {
-        if (escolherEquipamento("picareta", "Qual picareta você quer usar?")) {
-            App.setRoot("mines");
-        }
+        App.cavernaSelecionada = null;
+        App.cavernasDisponiveis = Cavernas.sortearTres();
+        App.setRoot("cavernas");
     }
-
-    private boolean escolherEquipamento(String tipo, String pergunta) {
+  
+    public boolean escolherEquipamento(String tipo, String pergunta) {
         App.equipamento = null;
         if (App.personagem == null) {
             return true;

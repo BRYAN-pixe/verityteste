@@ -17,6 +17,12 @@ public class PrimaryController {
         App.setRoot("novojogo");
      
     }
+    @FXML
+    private void switchToCavernas() throws IOException {
+        App.cavernaSelecionada = null;
+        App.cavernasDisponiveis = Cavernas.sortearTres();
+        App.setRoot("cavernas");
+    }
         @FXML
     private void switchtMine() throws IOException {
         App.setRoot("minerios");

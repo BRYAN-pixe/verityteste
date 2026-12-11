@@ -1,6 +1,7 @@
 package com.mycompany.jogo;
 
 import com.mycompany.jogo.classes.Rocha;
+import com.mycompany.jogo.classes.Caverna;
 import com.mycompany.jogo.controllers.BatalhaController;
 import com.mycompany.jogo.controllers.BatalhaController.Estado;
 import com.mycompany.jogo.controllers.RochaController;
@@ -19,6 +20,7 @@ import javafx.scene.control.TextArea;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 
 public class CaveController {
 
@@ -28,6 +30,8 @@ public class CaveController {
     BatalhaController batalha = new BatalhaController();
     private boolean encerrada = false;
 
+    @FXML private VBox raiz;
+    @FXML private Label lblTitulo;
     @FXML private Node painelRochas;
     @FXML private Node painelBatalha;
     @FXML private HBox caixaRochas;
@@ -43,6 +47,7 @@ public class CaveController {
     @FXML private TextArea txtLog;
 
     @FXML public void initialize() {
+        configurarCaverna();
         if (batalha.listarNomes().isEmpty()) {
             controller1.insPedra();
             controller1.insFerro();
@@ -63,9 +68,12 @@ public class CaveController {
             controller1.insDivinus();
         }
 
-        List<Rocha> sorteadas = batalha.sortearRochas(QUANTIDADE_ROCHAS);
+        List<String> mineriosPermitidos = App.cavernaSelecionada == null
+                ? java.util.Arrays.asList("Pedra", "Ferro", "Prata", "Ouro")
+                : App.cavernaSelecionada.getMinerios();
+        List<Rocha> sorteadas = batalha.sortearRochas(QUANTIDADE_ROCHAS, mineriosPermitidos);
         if (sorteadas.isEmpty()) {
-            lblAviso.setText("Nenhuma rocha encontrada (verifique a conexão com o banco).");
+            lblAviso.setText("Nenhum minério desta caverna foi encontrado no banco de dados.");
         }
         for (Rocha rocha : sorteadas) {
             caixaRochas.getChildren().add(criarCartao(rocha));
@@ -75,6 +83,16 @@ public class CaveController {
         mostrar(painelBatalha, false);
     }
 
+
+
+    private void configurarCaverna() {
+        Caverna caverna = App.cavernaSelecionada;
+        String imagem = caverna == null ? "comum.png" : caverna.getImagem();
+        String nome = caverna == null ? "Comum" : caverna.getNome();
+        raiz.setStyle("-fx-background-image: url('/com/mycompany/jogo/imagens/" + imagem + "'); "
+                + "-fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;");
+        lblTitulo.setText("CAVERNA: " + nome.toUpperCase(java.util.Locale.ROOT));
+    }
 
     private Button criarCartao(Rocha rocha) {
         ImageView imagem = new ImageView(carregarImagem(rocha.getNome_roc()));
