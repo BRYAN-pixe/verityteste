@@ -48,13 +48,13 @@
              
              <Button text="PRONTO"
             onAction="#salvar"
-            styleClass="salvar"/>
+            styleClass="pronto"/>
              <Button text="COMEÇAR JOGO"
             onAction="#comecar"
             styleClass="salvar"/>
              <Button text="REMOVER PERSONAGEM"
             onAction="#deletar"
-            styleClass="salvar"/>
+            styleClass="deletar"/>
          </VBox>
          
   <padding>

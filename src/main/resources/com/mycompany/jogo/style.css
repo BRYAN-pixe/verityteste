@@ -70,7 +70,7 @@
 }
 .car{
     -fx-font-family: 'Rajdhani';
-    -fx-font-size: 90px;
+    -fx-font-size: 80px;
     -fx-font-weight: bold;
     -fx-text-fill: white;
     -fx-background-color: #263B59;
@@ -124,10 +124,28 @@
     -fx-background-color: #202B34;
     -fx-text-fill: #F2E8DE;
     -fx-font-family: 'Rajdhani';
-    -fx-font-size: 54px;
+    -fx-font-size: 44px;
     -fx-font-weight: bold;
     -fx-pref-width: 500px;
     -fx-pref-height: 70px;
+}
+.pronto{
+    -fx-background-color: #202B34;
+    -fx-text-fill: #F2E8DE;
+    -fx-font-family: 'Rajdhani';
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-pref-width: 300px;
+    -fx-pref-height: 50px;
+}
+.deletar{
+    -fx-background-color: #202B34;
+    -fx-text-fill: #F2E8DE;
+    -fx-font-family: 'Rajdhani';
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-pref-width: 300px;
+    -fx-pref-height: 50px;
 }
 /* ===== CATALOGO DE MINERIOS ===== */
 .cat-title {
