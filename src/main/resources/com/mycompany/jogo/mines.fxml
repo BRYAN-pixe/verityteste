@@ -6,8 +6,7 @@
 <?import javafx.geometry.Insets?>
 <?import java.net.URL?>
 
-<VBox alignment="TOP_CENTER" spacing="25.0"
-      style="-fx-background-image: url('/com/mycompany/jogo/imagens/comum.png'); -fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;"
+<VBox fx:id="raiz" alignment="TOP_CENTER" spacing="25.0"
       xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.mycompany.jogo.CaveController">
 
@@ -19,7 +18,7 @@
         <Insets top="30.0" right="30.0" bottom="30.0" left="30.0"/>
     </padding>
 
-    <Label text="CAVERNA" styleClass="cat-title"/>
+    <Label fx:id="lblTitulo" text="CAVERNA" styleClass="cat-title"/>
 
     <!-- 4 ROCHAS SORTEADAS (cartões criados pelo CaveController) -->
     <VBox fx:id="painelRochas" alignment="CENTER" spacing="25.0">
@@ -27,7 +26,6 @@
         <HBox fx:id="caixaRochas" alignment="CENTER" spacing="30.0"/>
         <Label fx:id="lblAviso" style="-fx-font-size: 22px; -fx-text-fill: #FF8A80;"/>
     </VBox>
-
     <!-- BATALHA -->
     <VBox fx:id="painelBatalha" alignment="CENTER" spacing="12.0" maxWidth="960.0">
         <Label fx:id="lblNomeMinerio" style="-fx-font-size: 40px; -fx-font-weight: bold; -fx-text-fill: #F2E8DE;"/>

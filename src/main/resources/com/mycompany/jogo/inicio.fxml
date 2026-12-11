@@ -41,7 +41,7 @@
             styleClass="menu-button"/>
 
     <Button text="CAVERNAS"
-            onAction="#switchTonovojogo"
+            onAction="#switchToCavernas"
             styleClass="menu-button"/>
 
 </VBox>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+<?import java.net.URL?>
+<VBox spacing="12" alignment="CENTER" style="-fx-background-color: #17232B;"
+      xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.mycompany.jogo.CatalogoController">
+    <stylesheets><URL value="@style.css"/></stylesheets>
+    <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
+    <Label text="CATÁLOGO DE CAVERNAS" styleClass="caverna-titulo"/>
+    <Label text="Consulte as chances de encontro, os minérios e as características de cada local." styleClass="caverna-subtitulo" wrapText="true"/>
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background: #17232B; -fx-background-color: transparent;">
+        <content><VBox fx:id="listaCatalogo" spacing="10" fillWidth="true"/></content>
+    </ScrollPane>
+    <Button text="VOLTAR ÀS CAVERNAS" onAction="#voltar" styleClass="cat-button"/>
+</VBox>

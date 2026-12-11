@@ -93,6 +93,19 @@ public class BatalhaController {
         return new ArrayList<>(todas.subList(0, Math.min(quantidade, todas.size())));
     }
 
+    /** Sorteia rochas somente entre os minérios permitidos pela caverna escolhida. */
+    public List<Rocha> sortearRochas(int quantidade, List<String> nomesPermitidos) {
+        List<Rocha> disponiveis = new ArrayList<>();
+        if (nomesPermitidos == null || nomesPermitidos.isEmpty()) return disponiveis;
+        List<String> nomesNormalizados = new ArrayList<>();
+        for (String nome : nomesPermitidos) nomesNormalizados.add(normalizar(nome));
+        for (Rocha rocha : listarRochas()) {
+            if (nomesNormalizados.contains(normalizar(rocha.getNome_roc()))) disponiveis.add(rocha);
+        }
+        Collections.shuffle(disponiveis, random);
+        return new ArrayList<>(disponiveis.subList(0, Math.min(quantidade, disponiveis.size())));
+    }
+
     
     public boolean iniciarBatalha(String nomeRocha, Forgeiro heroi) {
         return iniciarBatalha(nomeRocha, heroi, null);
