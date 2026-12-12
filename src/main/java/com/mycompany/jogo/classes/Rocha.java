@@ -105,7 +105,11 @@ public class Rocha {
     }
 
     public Equipamento criarEquipamento(String tipo, int dono) {
-        return new Equipamento(tipo + "_" + nome_roc.toLowerCase(), (int) Math.round(dureza), tipo, valor * 10, 0, dono);
+        return criarEquipamento(tipo, dono, 1.0);
+    }
+
+    public Equipamento criarEquipamento(String tipo, int dono, double fatorDurabilidade) {
+        return new Equipamento(tipo + "_" + nome_roc.toLowerCase(), (int) Math.round(dureza), tipo, valor * 10 * fatorDurabilidade, 0, dono);
     }
 
     public int getVida() {
@@ -134,6 +138,6 @@ public class Rocha {
         this.quantidade = quantidade;
     }
     
-    
-    
+     
 }
+

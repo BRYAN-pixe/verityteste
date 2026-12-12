@@ -258,6 +258,7 @@ private List<String> mineriosLuxoMesclado() {
     aviso.setContentText(texto);
     aviso.showAndWait();
 
+    App.visitasCaverna++;
     App.setRoot("vila");
 }
 

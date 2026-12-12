@@ -144,6 +144,57 @@ public class ForgeiroDAO {
                 }
             }
         }
+         private static final String SQL_CRIAR_EQUIPAMENTO = "INSERT INTO equipamento( nome_equi, nivel_equi, tipo, durabilidade, encantamento, dono ) VALUES (?, ?, ?, ?, ?, ?)";
+
+        private static void inserirEquipamento(Connection connection, Equipamento novo) throws SQLException{
+            try (PreparedStatement stmt = connection.prepareStatement(SQL_CRIAR_EQUIPAMENTO)) {
+                stmt.setString(1, novo.getNome_equi());
+                stmt.setInt(2, novo.getNivel_equi());
+                stmt.setString(3, novo.getTipo());
+                stmt.setDouble(4, novo.getDurabilidade());
+                stmt.setInt(5, novo.getEncantamento());
+                stmt.setInt(6, novo.getDono());
+                stmt.executeUpdate();
+            }
+        }
+
+        public boolean comprarMadeira(int idForgeiro, int quantidade, double preco) throws SQLException{
+            String sql = "UPDATE inventario SET dinheiro = dinheiro - ?, madeira = madeira + ? WHERE id = ? AND dinheiro >= ?";
+
+            try (Connection connection = new Conexao().conectar();
+                 PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.setDouble(1, preco);
+                stmt.setInt(2, quantidade);
+                stmt.setInt(3, idForgeiro);
+                stmt.setDouble(4, preco);
+                return stmt.executeUpdate() > 0;
+            }
+        }
+
+        public boolean comprarEquipamento(int idForgeiro, Equipamento novo, double preco) throws SQLException{
+            String pagar = "UPDATE inventario SET dinheiro = dinheiro - ? WHERE id = ? AND dinheiro >= ?";
+
+            try (Connection connection = new Conexao().conectar()) {
+                connection.setAutoCommit(false);
+                try {
+                    try (PreparedStatement stmt = connection.prepareStatement(pagar)) {
+                        stmt.setDouble(1, preco);
+                        stmt.setInt(2, idForgeiro);
+                        stmt.setDouble(3, preco);
+                        if (stmt.executeUpdate() == 0) {
+                            connection.rollback();
+                            return false;
+                        }
+                    }
+                    inserirEquipamento(connection, novo);
+                    connection.commit();
+                    return true;
+                } catch (SQLException e) {
+                    connection.rollback();
+                    throw e;
+                }
+            }
+        }
 
         private void criarInventario(Connection connection, int idForgeiro){
             String sql = "INSERT INTO inventario (id) VALUES (?) ON CONFLICT (id) DO NOTHING";

@@ -3,6 +3,7 @@ package com.mycompany.jogo;
 import com.mycompany.jogo.classes.Equipamento;
 import com.mycompany.jogo.classes.Forgeiro;
 import com.mycompany.jogo.classes.Caverna;
+import com.mycompany.jogo.classes.OfertaLoja;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.application.Application;
@@ -21,6 +22,8 @@ public class App extends Application {
     private static Scene scene;
     public static String imagems;
     public static Equipamento equipamento;
+    public static OfertaLoja ofertaLoja;
+        public static int visitasCaverna;
     public static Forgeiro personagem;   // personagem escolhido em "Começar jogo"
     public static List<Caverna> cavernasDisponiveis = new ArrayList<>();
     public static Caverna cavernaSelecionada;

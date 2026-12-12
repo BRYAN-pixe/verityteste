@@ -3,6 +3,7 @@ package com.mycompany.jogo.controllers;
 
 import com.mycompany.jogo.DAOS.ForgeiroDAO;
 import com.mycompany.jogo.classes.Forgeiro;
+import com.mycompany.jogo.classes.OfertaLoja;
 import com.mycompany.jogo.classes.Rocha;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -19,6 +20,9 @@ public class ForgeiroController {
      public static final int ROCHAS_PARA_FORJAR = 3;
      public static final int MADEIRA_PARA_FORJAR = 10;
      public static final double PRECO_MADEIRA = 1.0;
+     public static final int MADEIRA_COMPRADA = 5;
+     public static final int PRECO_MADEIRA5 = 10;
+     public static final int PRECO_ENCANTAMENTO = 200;
 
      ForgeiroDAO dao = new ForgeiroDAO();
 
@@ -86,6 +90,23 @@ public class ForgeiroController {
     public boolean forjar(int idForgeiro, Rocha rocha, String tipo){
         try{
             return dao.forjar(idForgeiro, rocha, tipo, ROCHAS_PARA_FORJAR, MADEIRA_PARA_FORJAR);
+        }catch(SQLException e) {
+            System.out.println(e);
+            return false;
+        }
+    }
+    public boolean comprarMadeira(int idForgeiro){
+        try{
+            return dao.comprarMadeira(idForgeiro, MADEIRA_COMPRADA, PRECO_MADEIRA5);
+        }catch(SQLException e) {
+            System.out.println(e);
+            return false;
+        }
+    }
+
+    public boolean comprarEquipamento(int idForgeiro, OfertaLoja oferta){
+        try{
+            return dao.comprarEquipamento(idForgeiro, oferta.getEquipamento(), oferta.getPreco());
         }catch(SQLException e) {
             System.out.println(e);
             return false;

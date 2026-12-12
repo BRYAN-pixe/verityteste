@@ -80,6 +80,7 @@ public class CavernaController {
 
     @FXML
     private void voltar() throws IOException {
+        App.visitasCaverna++;
         App.setRoot("vila");
     }
 }
