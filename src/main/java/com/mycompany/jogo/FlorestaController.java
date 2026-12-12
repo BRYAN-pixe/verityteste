@@ -17,7 +17,7 @@ import javafx.scene.control.TextArea;
  *
  * @author SAMSUNG
  */
-public class Vila2Controller {
+public class FlorestaController {
 
     BatalhaController batalha = new BatalhaController();
     private boolean encerrada = false;

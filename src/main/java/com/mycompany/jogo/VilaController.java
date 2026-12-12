@@ -77,9 +77,13 @@ public class VilaController {
     @FXML private void floresta() throws IOException{
         if (escolherEquipamento("machado", "Qual machado você quer usar?")) {
             App.setRoot("floresta");
-        }}
-         @FXML private void forja() throws IOException{
+        }
+    }
+    @FXML private void forja() throws IOException{
         App.setRoot("forja");
+    }
+    @FXML private void compra()throws IOException{
+        App.setRoot("loja");
     }
     
 

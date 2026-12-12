@@ -31,7 +31,7 @@
     <center>
         <HBox fx:id="menuLoja" alignment="CENTER" spacing="40.0" visible="false" managed="false">
             <Button text="VENDER" onAction="#vender" styleClass="local-button"/>
-            <Button text="COMPRAR" styleClass="local-button"/>
+            <Button text="COMPRAR" onAction="#compra" styleClass="local-button"/>
         </HBox>
     </center>
 
