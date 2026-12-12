@@ -89,58 +89,79 @@ public class VilaController {
 
     @FXML
     private void vender() {
-        if (App.personagem == null) {
-            aviso("Nenhum personagem foi escolhido.");
-            return;
-        }
-        int idPersonagem = App.personagem.getId();
+    if (App.personagem == null) {
+        aviso("Nenhum personagem foi escolhido.");
+        return;
+    }
+    int idPersonagem = App.personagem.getId();
 
-        Map<String, Integer> inventario = forgeiroc.listarInventario(idPersonagem);
-        List<Rocha> rochas = new ArrayList<>();
-        List<String> opcoes = new ArrayList<>();
-        for (Rocha r : batalha.listarRochas()) {
-            int quantidade = inventario.getOrDefault(r.getColuna(), 0);
-            if (quantidade > 0) {
-                rochas.add(r);
-                opcoes.add(r.getNome_roc() + " (" + quantidade + ")");
-            }
-        }
-        if (opcoes.isEmpty()) {
-            aviso("Seu inventário está vazio.");
-            return;
-        }
+    Map<String, Integer> inventario = forgeiroc.listarInventario(idPersonagem);
+    List<Rocha> rochas = new ArrayList<>();  
+    List<String> opcoes = new ArrayList<>();
 
-        ChoiceDialog<String> escolhaRocha = new ChoiceDialog<>(opcoes.get(0), opcoes);
-        escolhaRocha.setTitle("Vender");
-        escolhaRocha.setHeaderText(null);
-        escolhaRocha.setContentText("Escolha o minério:");
-        Optional<String> escolhida = escolhaRocha.showAndWait();
-        if (!escolhida.isPresent()) {
-            return;
-        }
-        Rocha rocha = rochas.get(opcoes.indexOf(escolhida.get()));
-        int disponivel = inventario.get(rocha.getColuna());
-
-        List<Integer> quantidades = new ArrayList<>();
-        for (int i = 1; i <= disponivel; i++) {
-            quantidades.add(i);
-        }
-        ChoiceDialog<Integer> escolhaQuantidade = new ChoiceDialog<Integer>(1, quantidades);
-        escolhaQuantidade.setTitle("Vender");
-        escolhaQuantidade.setHeaderText(null);
-        escolhaQuantidade.setContentText("Quantidade de " + rocha.getNome_roc() + " (você tem " + disponivel + "):");
-        Optional<Integer> quantidade = escolhaQuantidade.showAndWait();
-        if (!quantidade.isPresent()) {
-            return;
-        }
-
-        if (forgeiroc.venderDoInventario(idPersonagem, rocha, quantidade.get())) {
-            String ganho = String.format(Locale.forLanguageTag("pt-BR"), "R$ %.2f", rocha.valorDe(quantidade.get()));
-            aviso("Você vendeu " + quantidade.get() + " de " + rocha.getNome_roc() + " e recebeu " + ganho + ".");
-        } else {
-            aviso("Não foi possível vender: quantidade insuficiente no inventário.");
+    for (Rocha r : batalha.listarRochas()) {
+        int quantidade = inventario.getOrDefault(r.getColuna(), 0);
+        if (quantidade > 0) {
+            rochas.add(r);
+            opcoes.add(r.getNome_roc() + " (" + quantidade + ")");
         }
     }
+
+    int madeira = inventario.getOrDefault("madeira", 0);
+    if (madeira > 0) {
+        rochas.add(null);
+        opcoes.add("Madeira (" + madeira + ")");
+    }
+
+    if (opcoes.isEmpty()) {
+        aviso("Seu inventário está vazio.");
+        return;
+    }
+
+    ChoiceDialog<String> escolhaItem = new ChoiceDialog<>(opcoes.get(0), opcoes);
+    escolhaItem.setTitle("Vender");
+    escolhaItem.setHeaderText(null);
+    escolhaItem.setContentText("Escolha o item:");
+    Optional<String> escolhido = escolhaItem.showAndWait();
+    if (!escolhido.isPresent()) {
+        return;
+    }
+
+    Rocha rocha = rochas.get(opcoes.indexOf(escolhido.get()));
+    boolean vendendoMadeira = (rocha == null);
+    String nomeItem = vendendoMadeira ? "Madeira" : rocha.getNome_roc();
+    int disponivel = vendendoMadeira ? madeira : inventario.get(rocha.getColuna());
+
+    List<Integer> quantidades = new ArrayList<>();
+    for (int i = 1; i <= disponivel; i++) {
+        quantidades.add(i);
+    }
+    ChoiceDialog<Integer> escolhaQuantidade = new ChoiceDialog<Integer>(1, quantidades);
+    escolhaQuantidade.setTitle("Vender");
+    escolhaQuantidade.setHeaderText(null);
+    escolhaQuantidade.setContentText("Quantidade de " + nomeItem + " (você tem " + disponivel + "):");
+    Optional<Integer> quantidade = escolhaQuantidade.showAndWait();
+    if (!quantidade.isPresent()) {
+        return;
+    }
+
+    boolean vendeu;
+    double total;
+    if (vendendoMadeira) {
+        vendeu = forgeiroc.venderMadeira(idPersonagem, quantidade.get());
+        total = ForgeiroController.PRECO_MADEIRA * quantidade.get();
+    } else {
+        vendeu = forgeiroc.venderDoInventario(idPersonagem, rocha, quantidade.get());
+        total = rocha.valorDe(quantidade.get());
+    }
+
+    if (vendeu) {
+        String ganho = String.format(Locale.forLanguageTag("pt-BR"), "R$ %.2f", total);
+        aviso("Você vendeu " + quantidade.get() + " de " + nomeItem + " e recebeu " + ganho + ".");
+    } else {
+        aviso("Não foi possível vender: quantidade insuficiente no inventário.");
+    }
+}
 
     private void aviso(String texto) {
         Alert aviso = new Alert(AlertType.INFORMATION);

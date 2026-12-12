@@ -69,36 +69,48 @@ public class FlorestaController {
     }
 
     private void finalizar() throws IOException {
-        if (encerrada) {
-            return;
-        }
-        encerrada = true;
-
-        boolean desgasteSalvo = batalha.salvarDesgaste();
-        String erroDesgaste = desgasteSalvo ? "" : "\n" + batalha.getMensagem();
-
-        String texto;
-        if (batalha.getEstado() == Estado.VITORIA) {
-            int madeira = batalha.getMadeiraGanha();
-            if (batalha.guardarMadeira(App.personagem.getId())) {
-                texto = "Você derrubou a árvore e ganhou " + madeira + " de madeira! Ela foi para o seu inventário.";
-            } else {
-                texto = "Você derrubou a árvore, mas não foi possível guardar a madeira.\n" + batalha.getMensagem();
-            }
-        } else {
-            texto = "Você perdeu a batalha e saiu da floresta.";
-        }
-
-        texto += erroDesgaste;
-
-        Alert aviso = new Alert(AlertType.INFORMATION);
-        aviso.setTitle("Fim da batalha");
-        aviso.setHeaderText(null);
-        aviso.setContentText(texto);
-        aviso.showAndWait();
-
-        App.setRoot("vila");
+    if (encerrada) {
+        return;
     }
+    encerrada = true;
+
+    String erroDesgaste = "";
+    String avisoQuebrado = "";
+
+    if (batalha.equipamentoQuebrou()) {
+        String nomeEquip = batalha.getEquipamento().getNome_equi();
+        if (batalha.excluirEquipamentoQuebrado()) {
+            App.equipamento = null;
+            avisoQuebrado = "\nO equipamento " + nomeEquip + " quebrou e foi excluído.";
+        } else {
+            erroDesgaste = "\n" + batalha.getMensagem();
+        }
+    } else if (!batalha.salvarDesgaste()) {
+        erroDesgaste = "\n" + batalha.getMensagem();
+    }
+
+    String texto;
+    if (batalha.getEstado() == Estado.VITORIA) {
+        int madeira = batalha.getMadeiraGanha();
+        if (batalha.guardarMadeira(App.personagem.getId())) {
+            texto = "Você derrubou a árvore e ganhou " + madeira + " de madeira! Ela foi para o seu inventário.";
+        } else {
+            texto = "Você derrubou a árvore, mas não foi possível guardar a madeira.\n" + batalha.getMensagem();
+        }
+    } else {
+        texto = "Você perdeu a batalha e saiu da floresta.";
+    }
+
+    texto += avisoQuebrado + erroDesgaste;
+
+    Alert aviso = new Alert(AlertType.INFORMATION);
+    aviso.setTitle("Fim da batalha");
+    aviso.setHeaderText(null);
+    aviso.setContentText(texto);
+    aviso.showAndWait();
+
+    App.setRoot("vila");
+}
 
     private void atualizarTela() {
         lblNomeArvore.setText(batalha.getNomeRocha());

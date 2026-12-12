@@ -34,7 +34,10 @@ public class BatalhaController {
 
     public static final int CUSTO_GOLPE = 8;
     public static final int VIDA_ARVORE = 30;
-    public static final int CUSTO_ARVORE = 1;
+    public static final int CUSTO_ARVORE = 2;
+    public static final int VIDA_ESCAVACAO = 50;
+
+
 
     private final BatalhaDAO dao;
     private final Random random;
@@ -50,6 +53,8 @@ public class BatalhaController {
     private int vidaMaxHeroi;
     private int vidaRocha;
     private int vidaInicialRocha;
+    private boolean escavacao;
+    private Rocha recompensa;
     private Estado estado = Estado.SEM_BATALHA;
     private String mensagem = "";
 
@@ -148,6 +153,7 @@ public class BatalhaController {
     public void iniciar(Rocha novaRocha, Forgeiro heroi, Equipamento equipamento) {
         rocha = novaRocha;
         arvore = null;
+        escavacao = false;
         int nivel = prepararHeroi(heroi, equipamento);
 
         vidaInicialRocha = rocha.vidaNoNivel(nivel);
@@ -167,14 +173,32 @@ public class BatalhaController {
         }
         rocha = null;
         arvore = tamanho;
+        escavacao = false;
         int nivel = prepararHeroi(heroi, equipamento);
 
-        vidaInicialRocha = VIDA_ARVORE * tamanho.getMultiplicador() * (1 + nivel / 5);
+        vidaInicialRocha = VIDA_ARVORE * tamanho.getMultiplicador();
         vidaRocha = vidaInicialRocha;
         estado = Estado.EM_ANDAMENTO;
         mensagem = "A árvore " + tamanho.getNome() + " bloqueia o caminho! (" + vidaRocha + " de vida)";
         return true;
     }
+    public boolean iniciarEscavacao(Forgeiro heroi, Equipamento equipamento) {
+    if (heroi == null) {
+        mensagem = "Nenhum personagem foi escolhido.";
+        return false;
+    }
+    rocha = null;
+    arvore = null;
+    escavacao = true;
+    recompensa = null;
+    prepararHeroi(heroi, equipamento);
+
+    vidaInicialRocha = VIDA_ESCAVACAO;
+    vidaRocha = vidaInicialRocha;
+    estado = Estado.EM_ANDAMENTO;
+    mensagem = "Você começa a cavar o tesouro! (" + vidaRocha + " de vida)";
+    return true;
+     }
 
     private int prepararHeroi(Forgeiro heroi, Equipamento equipamento) {
         this.equipamento = equipamento;
@@ -191,59 +215,68 @@ public class BatalhaController {
     }
 
 
-    public int getCusto() {
-        if (arvore != null) {
-            return CUSTO_ARVORE;
-        }
-        int dureza = rocha == null ? 0 : (int) Math.round(rocha.getDureza());
-        return (CUSTO_GOLPE * (10 + dureza) + 9) / 10;
+   public int getCusto() {
+    if (escavacao) {
+        return CUSTO_GOLPE;
     }
+    if (arvore != null) {
+        return CUSTO_ARVORE;
+    }
+    int dureza = rocha == null ? 0 : (int) Math.round(rocha.getDureza());
+    int nivelEquip = equipamento == null ? 0 : equipamento.getNivel_equi();
+
+    int multiplicador = dureza - nivelEquip;
+    if (multiplicador <= 0) {
+        multiplicador = 1;
+    }
+    return CUSTO_GOLPE * multiplicador;
+}
 
     public String atacar() {
-        if (estado != Estado.EM_ANDAMENTO) {
-            mensagem = "Não há batalha em andamento.";
-            return mensagem;
-        }
-
-        String tipo = arvore != null ? "árvore" : "rocha";
-        String nome = arvore != null ? arvore.getNome() : rocha.getNome_roc();
-
-        if (equipamento != null && durabilidade < 1) {
-            estado = Estado.DERROTA;
-            mensagem = "O equipamento " + equipamento.getNome_equi() + " quebrou e a " + tipo + " resistiu!";
-            return mensagem;
-        }
-
-        int custo = getCusto();
-        vidaHeroi -= custo;
-        vidaRocha -= danoHeroi;
-
-        String desgaste = "";
-        if (equipamento != null) {
-            durabilidade--;
-            golpesDados++;
-            desgaste = ", -1 de durabilidade (" + durabilidade + " restantes)";
-        }
-
-        StringBuilder log = new StringBuilder(nomeHeroi + " golpeia a " + tipo + " " + nome
-                + ": -" + danoHeroi + " de vida da " + tipo + ", -" + custo + " de energia" + desgaste + ". "
-                + Character.toUpperCase(tipo.charAt(0)) + tipo.substring(1) + " com " + getVidaRocha() + " de vida.");
-
-        if (vidaRocha <= 0) {
-            estado = Estado.VITORIA;
-            log.append("\nA ").append(tipo).append(" ").append(nome)
-               .append(arvore != null ? " foi derrubada!" : " foi quebrada!");
-        } else if (vidaHeroi < custo) {
-            estado = Estado.DERROTA;
-            log.append("\n").append(nomeHeroi).append(" ficou sem energia e a ").append(tipo).append(" resistiu!");
-        } else if (equipamento != null && durabilidade < 1) {
-            estado = Estado.DERROTA;
-            log.append("\nO equipamento ").append(equipamento.getNome_equi())
-               .append(" quebrou e a ").append(tipo).append(" resistiu!");
-        }
-        mensagem = log.toString();
+    if (estado != Estado.EM_ANDAMENTO) {
+        mensagem = "Não há batalha em andamento.";
         return mensagem;
     }
+
+    String tipo = escavacao ? "escavação" : (arvore != null ? "árvore" : "rocha");
+    String nome = escavacao ? "do tesouro" : (arvore != null ? arvore.getNome() : rocha.getNome_roc());
+
+    if (equipamento != null && durabilidade < 1) {
+        estado = Estado.DERROTA;
+        mensagem = "O equipamento " + equipamento.getNome_equi() + " quebrou e a " + tipo + " resistiu!";
+        return mensagem;
+    }
+
+    int custo = getCusto();
+    vidaHeroi -= custo;
+    vidaRocha -= danoHeroi;
+
+    String desgaste = "";
+    if (equipamento != null) {
+        durabilidade--;
+        golpesDados++;
+        desgaste = ", -1 de durabilidade (" + durabilidade + " restantes)";
+    }
+
+    StringBuilder log = new StringBuilder(nomeHeroi + " golpeia a " + tipo + " " + nome
+            + ": -" + danoHeroi + " de vida da " + tipo + ", -" + custo + " de energia" + desgaste + ". "
+            + Character.toUpperCase(tipo.charAt(0)) + tipo.substring(1) + " com " + getVidaRocha() + " de vida.");
+
+    if (vidaRocha <= 0) {
+        estado = Estado.VITORIA;
+        String fim = arvore != null ? " foi derrubada!" : (escavacao ? " foi concluída!" : " foi quebrada!");
+        log.append("\nA ").append(tipo).append(" ").append(nome).append(fim);
+    } else if (vidaHeroi < custo) {
+        estado = Estado.DERROTA;
+        log.append("\n").append(nomeHeroi).append(" ficou sem energia e a ").append(tipo).append(" resistiu!");
+    } else if (equipamento != null && durabilidade < 1) {
+        estado = Estado.DERROTA;
+        log.append("\nO equipamento ").append(equipamento.getNome_equi())
+           .append(" quebrou e a ").append(tipo).append(" resistiu!");
+    }
+    mensagem = log.toString();
+    return mensagem;
+}
 
     public boolean salvarDesgaste() {
         if (equipamento == null || golpesDados == 0) {
@@ -259,6 +292,26 @@ public class BatalhaController {
             return false;
         }
     }
+ 
+public boolean equipamentoQuebrou() {
+    return equipamento != null && durabilidade < 1;
+}
+
+
+public boolean excluirEquipamentoQuebrado() {
+    if (!equipamentoQuebrou()) {
+        return true;
+    }
+    try {
+        dao.excluirEquipamento(equipamento.getId_equi());
+        golpesDados = 0; // não há mais o que salvar de desgaste
+        return true;
+    } catch (SQLException e) {
+        System.out.println(e);
+        mensagem = "Erro ao excluir o equipamento quebrado: " + e.getMessage();
+        return false;
+    }
+}
 
     public boolean guardarNoInventario(int idPersonagem) {
         if (estado != Estado.VITORIA || rocha == null) {
@@ -290,6 +343,33 @@ public class BatalhaController {
             return false;
         }
     }
+    /** Sorteia um minério entre os permitidos e guarda no inventário. */
+public boolean guardarRecompensaEscavacao(int idPersonagem, List<String> nomesPermitidos) {
+    if (estado != Estado.VITORIA || !escavacao) {
+        mensagem = "Só é possível pegar o prêmio depois de concluir a escavação.";
+        return false;
+    }
+    List<Rocha> sorteada = sortearRochas(1, nomesPermitidos);
+    if (sorteada.isEmpty()) {
+        mensagem = "Nenhum minério do Luxo mesclado foi encontrado no banco de dados.";
+        return false;
+    }
+    Rocha premio = sorteada.get(0);
+    try {
+        dao.guardarNoInventario(idPersonagem, premio);
+        recompensa = premio;
+        return true;
+    } catch (SQLException e) {
+        System.out.println(e);
+        mensagem = "Erro ao guardar o prêmio: " + e.getMessage();
+        return false;
+    }
+}
+
+
+public Rocha getRecompensa() { return recompensa; }
+public boolean isEscavacao() { return escavacao; }
+    
 
     public Equipamento getEquipamento() { return equipamento; }
     public int getDurabilidade() { return durabilidade; }
@@ -303,11 +383,14 @@ public class BatalhaController {
     public int getVidaHeroi() { return Math.max(vidaHeroi, 0); }
     public int getVidaMaxHeroi() { return vidaMaxHeroi; }
     public String getNomeRocha() {
-        if (arvore != null) {
-            return "Árvore " + arvore.getNome();
-        }
-        return rocha == null ? "" : rocha.getNome_roc();
+    if (escavacao) {
+        return "Tesouro enterrado";
     }
+    if (arvore != null) {
+        return "Árvore " + arvore.getNome();
+    }
+    return rocha == null ? "" : rocha.getNome_roc();
+}
     public int getVidaRocha() { return Math.max(vidaRocha, 0); }
     public int getVidaInicialRocha() { return vidaInicialRocha; }
 

@@ -21,6 +21,8 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import com.mycompany.jogo.classes.Equipamento;
+import java.util.ArrayList;
 
 public class CaveController {
 
@@ -29,6 +31,10 @@ public class CaveController {
     RochaController controller1 = new RochaController();
     BatalhaController batalha = new BatalhaController();
     private boolean encerrada = false;
+    private static final String CAVERNA_TESOURO = "Tesouro empoeirado";
+    private static final String CAVERNA_LUXO = "Luxo mesclado";
+
+    VilaController vila = new VilaController();
 
     @FXML private VBox raiz;
     @FXML private Label lblTitulo;
@@ -69,21 +75,78 @@ public class CaveController {
         }
 
         List<String> mineriosPermitidos = App.cavernaSelecionada == null
-                ? java.util.Arrays.asList("Pedra", "Ferro", "Prata", "Ouro")
-                : App.cavernaSelecionada.getMinerios();
-        List<Rocha> sorteadas = batalha.sortearRochas(QUANTIDADE_ROCHAS, mineriosPermitidos);
-        if (sorteadas.isEmpty()) {
-            lblAviso.setText("Nenhum minério desta caverna foi encontrado no banco de dados.");
-        }
-        for (Rocha rocha : sorteadas) {
-            caixaRochas.getChildren().add(criarCartao(rocha));
-        }
+        ? java.util.Arrays.asList("Pedra", "Ferro", "Prata", "Ouro")
+        : App.cavernaSelecionada.getMinerios();
 
-        mostrar(painelRochas, true);
-        mostrar(painelBatalha, false);
+boolean cavernaTesouro = App.cavernaSelecionada != null && CAVERNA_TESOURO.equals(App.cavernaSelecionada.getNome());
+
+    int quantidade = cavernaTesouro ? QUANTIDADE_ROCHAS - 1 : QUANTIDADE_ROCHAS;
+
+List<Rocha> sorteadas = batalha.sortearRochas(quantidade, mineriosPermitidos);
+if (sorteadas.isEmpty()) {
+    lblAviso.setText("Nenhum minério desta caverna foi encontrado no banco de dados.");
+}
+     for (Rocha rocha : sorteadas) {
+    caixaRochas.getChildren().add(criarCartao(rocha));
+     }
+     if (cavernaTesouro) {
+    caixaRochas.getChildren().add(criarCartaoTesouro());
+     }
+
+      mostrar(painelRochas, true);
+      mostrar(painelBatalha, false);
+    
+ }
+
+private Button criarCartaoTesouro() {
+    ImageView imagem = new ImageView(carregarImagem("Pa"));
+    imagem.setFitHeight(150);
+    imagem.setPreserveRatio(true);
+
+    Button cartao = new Button("Cavar tesouro", imagem);
+    cartao.setContentDisplay(ContentDisplay.TOP);
+    cartao.getStyleClass().add("rocha-button");
+    cartao.setOnAction(e -> iniciarEscavacao());
+    return cartao;
+}
+
+private void iniciarEscavacao() {
+    Equipamento anterior = App.equipamento;   // a picareta escolhida antes
+
+    if (!vila.escolherEquipamento("pa", "Qual pá você quer usar?")) {
+        App.equipamento = anterior;           // cancelou: mantém a picareta
+        return;
+    }
+    if (App.equipamento == null) {
+        App.equipamento = anterior;
+        lblAviso.setText("Você precisa de uma pá para cavar o tesouro. Forje uma na forja.");
+        return;
     }
 
+    if (batalha.iniciarEscavacao(App.personagem, App.equipamento)) {
+        lblAviso.setText("");
+        txtLog.clear();
+        log(batalha.getMensagem());
+        log("Equipamento: " + batalha.getEquipamento().getNome_equi()
+                + " (durabilidade " + batalha.getDurabilidade() + ")");
+        imgRocha.setImage(carregarImagem("Pa"));
+        mostrar(painelRochas, false);
+        mostrar(painelBatalha, true);
+        atualizarTela();
+    } else {
+        App.equipamento = anterior;
+        lblAviso.setText(batalha.getMensagem());
+    }
+}
 
+private List<String> mineriosLuxoMesclado() {
+    for (Caverna c : Cavernas.todas()) {
+        if (CAVERNA_LUXO.equals(c.getNome())) {
+            return c.getMinerios();
+        }
+    }
+    return new ArrayList<>();
+}
 
     private void configurarCaverna() {
         Caverna caverna = App.cavernaSelecionada;
@@ -142,39 +205,61 @@ public class CaveController {
 
 
     private void finalizar() throws IOException {
-        if (encerrada) {
-            return;
+    if (encerrada) {
+        return;
+    }
+    encerrada = true;
+
+    String erroDesgaste = "";
+    String avisoQuebrado = "";
+
+    if (batalha.equipamentoQuebrou()) {
+        String nomeEquip = batalha.getEquipamento().getNome_equi();
+        if (batalha.excluirEquipamentoQuebrado()) {
+            App.equipamento = null;
+            avisoQuebrado = "\nO equipamento " + nomeEquip + " quebrou e foi excluído.";
+        } else {
+            erroDesgaste = "\n" + batalha.getMensagem();
         }
-        encerrada = true;
+    } else if (!batalha.salvarDesgaste()) {
+        erroDesgaste = "\n" + batalha.getMensagem();
+    }
 
-        boolean desgasteSalvo = batalha.salvarDesgaste();
-        String erroDesgaste = desgasteSalvo ? "" : "\n" + batalha.getMensagem();
-
-        String texto;
-        if (batalha.getEstado() == Estado.VITORIA) {
+    String texto;
+    if (batalha.getEstado() == Estado.VITORIA) {
+        if (App.personagem == null) {
+            texto = "Você venceu, mas nenhum personagem foi escolhido para receber o prêmio.";
+        } else if (batalha.isEscavacao()) {
+            if (batalha.guardarRecompensaEscavacao(App.personagem.getId(), mineriosLuxoMesclado())) {
+                texto = "Você desenterrou o tesouro e encontrou " + batalha.getRecompensa().getNome_roc()
+                        + "! Ela foi colocada no seu inventário.";
+            } else {
+                texto = "Você desenterrou o tesouro, mas não foi possível guardar o prêmio.\n"
+                        + batalha.getMensagem();
+            }
+        } else {
             String nome = batalha.getNomeRocha();
-            if (App.personagem == null) {
-                texto = "Você venceu, mas nenhum personagem foi escolhido para receber a rocha.";
-            } else if (batalha.guardarNoInventario(App.personagem.getId())) {
+            if (batalha.guardarNoInventario(App.personagem.getId())) {
                 texto = "Você venceu! A rocha " + nome + " foi colocada no seu inventário.";
             } else {
                 texto = "Você venceu, mas não foi possível guardar a rocha " + nome
                         + " no inventário.\n" + batalha.getMensagem();
             }
-        } else {
-            texto = "Você perdeu a batalha e saiu da caverna.";
         }
-
-        texto += erroDesgaste;
-
-        Alert aviso = new Alert(AlertType.INFORMATION);
-        aviso.setTitle("Fim da batalha");
-        aviso.setHeaderText(null);
-        aviso.setContentText(texto);
-        aviso.showAndWait();
-
-        App.setRoot("vila"); 
+    } else {
+        texto = "Você perdeu a batalha e saiu da caverna.";
     }
+
+    texto += avisoQuebrado + erroDesgaste;
+
+    Alert aviso = new Alert(AlertType.INFORMATION);
+    aviso.setTitle("Fim da batalha");
+    aviso.setHeaderText(null);
+    aviso.setContentText(texto);
+    aviso.showAndWait();
+
+    App.setRoot("vila");
+}
 
 
     private void atualizarTela() {

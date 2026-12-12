@@ -95,4 +95,13 @@ public class BatalhaDAO {
             stmt.executeUpdate();
         }
     }
+    public void excluirEquipamento(int idEquipamento) throws SQLException {
+    String sql = "DELETE FROM equipamento WHERE id_equi = ?";
+
+    try (Connection connection = new Conexao().conectar();
+         PreparedStatement stmt = connection.prepareStatement(sql)) {
+        stmt.setInt(1, idEquipamento);
+        stmt.executeUpdate();
+    }
+}
 }

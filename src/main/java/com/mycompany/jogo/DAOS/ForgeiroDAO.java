@@ -240,10 +240,23 @@ public class ForgeiroDAO {
             }
             return Listaforgeiro;
                     
-            
-           
-         
     
     }
+         public boolean venderMadeira(int idForgeiro, int quantidade, double precoUnitario) throws SQLException {
+    if (quantidade <= 0) {
+        return false;
+    }
+    String sql = "UPDATE inventario SET madeira = madeira - ?, dinheiro = dinheiro + ? "
+               + "WHERE id = ? AND madeira >= ?";
+
+    try (Connection connection = new Conexao().conectar();
+         PreparedStatement stmt = connection.prepareStatement(sql)) {
+        stmt.setInt(1, quantidade);
+        stmt.setDouble(2, precoUnitario * quantidade);
+        stmt.setInt(3, idForgeiro);
+        stmt.setInt(4, quantidade);
+        return stmt.executeUpdate() > 0;
+    }
+}
 
 }
