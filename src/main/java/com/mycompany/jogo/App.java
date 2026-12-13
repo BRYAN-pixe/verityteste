@@ -28,19 +28,29 @@ public class App extends Application {
     public static Forgeiro personagem;   // personagem escolhido em "Começar jogo"
     public static List<Caverna> cavernasDisponiveis = new ArrayList<>();
     public static Caverna cavernaSelecionada;
+    /** Andar atual da expedição (começa em 1). */
+public static int andar = 1;
+/** Ao chegar neste andar o jogador enfrenta o Geno automaticamente. */
+public static final int ANDAR_GENO = 11;
 
-    /** Minérios coletados para liberar a troca de caverna (a cada 2). */
     public static final int MINERIOS_PARA_TROCAR = 2;
-    /** Energia atual do personagem na expedição; -1 = ainda não entrou numa caverna (começa cheia). */
+
     public static int energiaCaverna = -1;
-    /** Minérios coletados desde a entrada na expedição ou desde a última troca de caverna. */
+
     public static int mineriosDesdeTroca = 0;
 
-    /** Chamado ao sair da caverna: a próxima entrada começa com a energia cheia. */
     public static void encerrarExpedicao() {
-        energiaCaverna = -1;
-        mineriosDesdeTroca = 0;
-    }
+    energiaCaverna = -1;
+    mineriosDesdeTroca = 0;
+    andar = 1;
+}
+
+public static void reiniciarJogo() {
+    encerrarExpedicao();
+    equipamento = null;
+    cavernaSelecionada = null;
+    visitasCaverna = 0;
+}
 
     @Override
     public void start(Stage stage) throws IOException {

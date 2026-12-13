@@ -17,6 +17,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.ChoiceDialog;
 import javafx.scene.layout.HBox;
+import javafx.scene.control.TextArea;
 
 
 public class VilaController {
@@ -162,6 +163,61 @@ public class VilaController {
     } else {
         aviso("Não foi possível vender: quantidade insuficiente no inventário.");
     }
+}
+    @FXML
+private void inventario() {
+    if (App.personagem == null) {
+        aviso("Nenhum personagem foi escolhido.");
+        return;
+    }
+    int id = App.personagem.getId();
+    Map<String, Integer> itens = forgeiroc.listarInventario(id);
+
+    StringBuilder texto = new StringBuilder();
+    texto.append("Jogador: ").append(App.personagem.getNome()).append("\n\n");
+
+    texto.append("MINÉRIOS\n");
+    boolean temMinerio = false;
+    for (Rocha r : batalha.listarRochas()) {
+        int quantidade = itens.getOrDefault(r.getColuna(), 0);
+        if (quantidade > 0) {
+            texto.append("  ").append(r.getNome_roc()).append(": ").append(quantidade).append("\n");
+            temMinerio = true;
+        }
+    }
+    if (!temMinerio) {
+        texto.append("  (nenhum minério)\n");
+    }
+
+    int madeira = itens.getOrDefault("madeira", 0);
+    if (madeira > 0) {
+        texto.append("\nMADEIRA\n  ").append(madeira).append("\n");
+    }
+
+    texto.append("\nEQUIPAMENTOS\n");
+    List<Equipamento> equipamentos = equipamentoc.listarPorDono(id);
+    if (equipamentos.isEmpty()) {
+        texto.append("  (nenhum equipamento)\n");
+    }
+    for (Equipamento e : equipamentos) {
+        texto.append("  ").append(e.getNome_equi()).append(" #").append(e.getId_equi())
+             .append(" [").append(e.getTipo()).append("]")
+             .append(" - capacidade ").append(e.getNivel_equi())
+             .append(", durabilidade ").append((int) e.getDurabilidade())
+             .append("\n");
+    }
+
+    TextArea area = new TextArea(texto.toString());
+    area.setEditable(false);
+    area.setWrapText(true);
+    area.setPrefRowCount(16);
+    area.setPrefColumnCount(34);
+
+    Alert janela = new Alert(AlertType.INFORMATION);
+    janela.setTitle("Inventário");
+    janela.setHeaderText(null);
+    janela.getDialogPane().setContent(area);
+    janela.showAndWait();
 }
 
     private void aviso(String texto) {

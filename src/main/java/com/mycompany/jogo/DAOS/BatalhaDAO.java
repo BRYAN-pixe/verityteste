@@ -47,23 +47,34 @@ public class BatalhaDAO {
     }
 
     public void guardarNoInventario(int idPersonagem, Rocha rocha) throws SQLException {
-        String sql = sqlGuardarNoInventario(rocha);
+    guardarNoInventario(idPersonagem, rocha, 1);
+}
 
-        try (Connection connection = new Conexao().conectar();
-             PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setInt(1, idPersonagem);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            if ("42P01".equals(e.getSQLState())) {   
-                throw new SQLException("Tabela inventario não encontrada. Execute o script inventario.sql no banco.", e);
-            }
-            if ("42703".equals(e.getSQLState())) {   
-                throw new SQLException("A tabela inventario não tem a coluna da rocha " + rocha.getNome_roc()
-                        + ". Execute o script inventario.sql no banco.", e);
-            }
-            throw e;
-        }
+public void guardarNoInventario(int idPersonagem, Rocha rocha, int quantidade) throws SQLException {
+    String coluna = rocha.getColuna();
+    if (!coluna.matches("[a-z]+")) {
+        throw new SQLException("Nome de rocha inválido para o inventário: " + rocha.getNome_roc());
     }
+    String sql = "INSERT INTO inventario (id, " + coluna + ") VALUES (?, ?) "
+               + "ON CONFLICT (id) DO UPDATE SET " + coluna + " = inventario." + coluna + " + ?";
+
+    try (Connection connection = new Conexao().conectar();
+         PreparedStatement stmt = connection.prepareStatement(sql)) {
+        stmt.setInt(1, idPersonagem);
+        stmt.setInt(2, quantidade);
+        stmt.setInt(3, quantidade);
+        stmt.executeUpdate();
+    } catch (SQLException e) {
+        if ("42P01".equals(e.getSQLState())) {
+            throw new SQLException("Tabela inventario não encontrada. Execute o script inventario.sql no banco.", e);
+        }
+        if ("42703".equals(e.getSQLState())) {
+            throw new SQLException("A tabela inventario não tem a coluna da rocha " + rocha.getNome_roc()
+                    + ". Execute o script inventario.sql no banco.", e);
+        }
+        throw e;
+    }
+}
     public void guardarMadeira(int idPersonagem, int quantidade) throws SQLException {
         String sql = "INSERT INTO inventario (id, madeira) VALUES (?, ?) "
                    + "ON CONFLICT (id) DO UPDATE SET madeira = inventario.madeira + ?";

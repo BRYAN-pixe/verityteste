@@ -239,6 +239,19 @@ private List<String> mineriosLuxoMesclado() {
     } else if (!batalha.salvarDesgaste()) {
         erroDesgaste = "\n" + batalha.getMensagem();
     }
+        if (batalha.isGeno() && batalha.getEstado() == Estado.VITORIA) {
+        Alert vitoria = new Alert(AlertType.INFORMATION);
+        vitoria.setTitle("VITÓRIA!");
+        vitoria.setHeaderText("Você derrotou o Geno!");
+        vitoria.setContentText("Depois de " + App.ANDAR_GENO + " andares, o Geno caiu e a "
+                + "caverna está livre. Parabéns, o jogo acabou!"
+                + avisoQuebrado + erroDesgaste);
+        vitoria.showAndWait();
+
+        App.reiniciarJogo();
+        App.setRoot("inicio");   // se preferir fechar o jogo: Platform.exit();
+        return;
+    }
 
     String texto;
     if (batalha.getEstado() == Estado.VITORIA) {
@@ -246,8 +259,9 @@ private List<String> mineriosLuxoMesclado() {
             texto = "Você venceu, mas nenhum personagem foi escolhido para receber o prêmio.";
         } else if (batalha.isEscavacao()) {
             if (batalha.guardarRecompensaEscavacao(App.personagem.getId(), mineriosLuxoMesclado())) {
-                texto = "Você desenterrou o tesouro e encontrou " + batalha.getRecompensa().getNome_roc()
-                        + "! Ela foi colocada no seu inventário.";
+                texto = "Você desenterrou o tesouro e encontrou " + batalha.getQuantidadeGanha() + "x "
+                   + batalha.getRecompensa().getNome_roc() + "! Elas foram colocadas no seu inventário.";
+
             } else {
                 texto = "Você desenterrou o tesouro, mas não foi possível guardar o prêmio.\n"
                         + batalha.getMensagem();
@@ -255,7 +269,7 @@ private List<String> mineriosLuxoMesclado() {
         } else {
             String nome = batalha.getNomeRocha();
             if (batalha.guardarNoInventario(App.personagem.getId())) {
-                texto = "Você venceu! A rocha " + nome + " foi colocada no seu inventário.";
+                texto = "Você venceu! " + batalha.getQuantidadeGanha() + "x " + nome + " foram colocadas no seu inventário.";
             } else {
                 texto = "Você venceu, mas não foi possível guardar a rocha " + nome
                         + " no inventário.\n" + batalha.getMensagem();
@@ -325,7 +339,8 @@ private void atualizarExpedicao() {
     int max = (int) Math.round(App.personagem.getEnergia());
     int atual = App.energiaCaverna < 0 ? max : Math.min(App.energiaCaverna, max);
     int faltam = Math.max(App.MINERIOS_PARA_TROCAR - App.mineriosDesdeTroca, 0);
-    lblExpedicao.setText("Energia: " + atual + " / " + max + "   |   "
+    lblExpedicao.setText("Andar: " + App.andar + " / " + App.ANDAR_GENO
+            + "   |   Energia: " + atual + " / " + max + "   |   "
             + (faltam == 0
                 ? "Você pode escolher outra caverna"
                 : "Minérios para trocar de caverna: " + App.mineriosDesdeTroca + " / " + App.MINERIOS_PARA_TROCAR));
@@ -349,16 +364,49 @@ private void sairDaCaverna() throws IOException {
         return;
     }
     App.mineriosDesdeTroca = 0;
+    App.andar++;
+
+    if (App.andar >= App.ANDAR_GENO) {
+        iniciarBatalhaGeno();
+        return;
+    }
+
     App.cavernaSelecionada = null;
     App.cavernasDisponiveis = Cavernas.sortearTres();
     App.equipamento = picareta;
     App.setRoot("cavernas");
 }
 
+/** Andar 11: batalha automática contra o Geno, sem escolher rocha. */
+private void iniciarBatalhaGeno() {
+    App.equipamento = picareta;
+    if (batalha.iniciarGeno(App.personagem, App.equipamento, App.energiaCaverna)) {
+        cartaoAtual = null;
+        encerrada = false;
+        lblAviso.setText("");
+        lblTitulo.setText("ANDAR " + App.andar + " - GENO");
+        txtLog.clear();
+        log("Você chegou ao andar " + App.andar + "! O Geno surge das profundezas...");
+        log(batalha.getMensagem());
+        if (batalha.getEquipamento() != null) {
+            log("Equipamento: " + batalha.getEquipamento().getNome_equi()
+                    + " (durabilidade " + batalha.getDurabilidade() + ")");
+        }
+        imgRocha.setImage(carregarImagem("geno"));
+        mostrar(painelRochas, false);
+        mostrar(painelBatalha, true);
+        atualizarTela();
+    } else {
+        lblAviso.setText(batalha.getMensagem());
+    }
+}
+
 
     private void atualizarTela() {
         lblNomeMinerio.setText(batalha.getNomeRocha());
-        lblVida.setText("Vida da rocha: " + batalha.getVidaRocha());
+        lblVida.setText((batalha.isGeno() ? "Vida do Geno: "
+        : batalha.isEscavacao() ? "Vida do tesouro: " : "Vida da rocha: ")
+        + batalha.getVidaRocha());
         barVida.setProgress(proporcao(batalha.getVidaRocha(), batalha.getVidaInicialRocha()));
 
         lblHeroi.setText("Energia de " + batalha.getNomeHeroi() + ": "

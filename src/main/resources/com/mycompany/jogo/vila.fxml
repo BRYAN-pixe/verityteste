@@ -23,9 +23,12 @@
     </top>
 
     <!-- polo sul -->
-    <bottom>
-        <Button text="LOJA" onAction="#loja" styleClass="local-button" BorderPane.alignment="CENTER"/>
-    </bottom>
+<bottom>
+    <StackPane>
+        <Button text="LOJA" onAction="#loja" styleClass="local-button" StackPane.alignment="CENTER"/>
+        <Button text="INVENTÁRIO" onAction="#inventario" styleClass="local-button" StackPane.alignment="CENTER_LEFT"/>
+    </StackPane>
+</bottom>
 
     <!-- centro: aparece ao clicar em LOJA -->
     <center>

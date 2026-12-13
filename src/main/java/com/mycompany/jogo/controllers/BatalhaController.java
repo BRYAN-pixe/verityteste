@@ -36,6 +36,10 @@ public class BatalhaController {
     public static final int VIDA_ARVORE = 30;
     public static final int CUSTO_ARVORE = 2;
     public static final int VIDA_ESCAVACAO = 50;
+    public static final int VIDA_GENO = 300;
+    public static final int DUREZA_GENO = 11;
+
+    private boolean geno;
 
 
 
@@ -57,6 +61,8 @@ public class BatalhaController {
     private Rocha recompensa;
     private Estado estado = Estado.SEM_BATALHA;
     private String mensagem = "";
+    private double larpHeroi;
+    private int quantidadeGanha;
 
     public BatalhaController() {
         this(new BatalhaDAO(), new Random());
@@ -166,6 +172,7 @@ public class BatalhaController {
         rocha = novaRocha;
         arvore = null;
         escavacao = false;
+        geno = false;
         int nivel = prepararHeroi(heroi, equipamento, energiaAtual);
 
         vidaInicialRocha = rocha.vidaNoNivel(nivel);
@@ -186,6 +193,7 @@ public class BatalhaController {
         rocha = null;
         arvore = tamanho;
         escavacao = false;
+        geno = false;
         int nivel = prepararHeroi(heroi, equipamento);
 
         vidaInicialRocha = VIDA_ARVORE * tamanho.getMultiplicador();
@@ -207,6 +215,7 @@ public class BatalhaController {
     arvore = null;
     escavacao = true;
     recompensa = null;
+    geno = false;
     prepararHeroi(heroi, equipamento, energiaAtual);
 
     vidaInicialRocha = VIDA_ESCAVACAO;
@@ -215,6 +224,26 @@ public class BatalhaController {
     mensagem = "Você começa a cavar o tesouro! (" + vidaRocha + " de vida)";
     return true;
      }
+    public boolean iniciarGeno(Forgeiro heroi, Equipamento equipamento, int energiaAtual) {
+    if (heroi == null) {
+        mensagem = "Nenhum personagem foi escolhido.";
+        return false;
+    }
+    rocha = new Rocha("Geno", 0, 0, DUREZA_GENO, 0, 0);  // só a dureza 11 importa
+    arvore = null;
+    escavacao = false;
+    geno = true;
+    recompensa = null;
+    prepararHeroi(heroi, equipamento, energiaAtual);
+
+    vidaInicialRocha = VIDA_GENO;
+    vidaRocha = vidaInicialRocha;
+    estado = Estado.EM_ANDAMENTO;
+    mensagem = "O Geno bloqueia o caminho! (" + vidaRocha + " de vida, dureza " + DUREZA_GENO + ")";
+    return true;
+}
+
+public boolean isGeno() { return geno; }
 
     private int prepararHeroi(Forgeiro heroi, Equipamento equipamento) {
         return prepararHeroi(heroi, equipamento, -1);
@@ -223,6 +252,7 @@ public class BatalhaController {
     private int prepararHeroi(Forgeiro heroi, Equipamento equipamento, int energiaAtual) {
         this.equipamento = equipamento;
         nomeHeroi = heroi.getNome() == null ? "Mineiro" : heroi.getNome();
+        larpHeroi = heroi.getLarp();
 
         int capacidade = equipamento == null ? 0 : equipamento.getNivel_equi();
         danoHeroi = Math.max((int) Math.round(heroi.getForca() + capacidade), 0);
@@ -233,6 +263,12 @@ public class BatalhaController {
         vidaHeroi = energiaAtual < 0 ? vidaMaxHeroi : Math.min(energiaAtual, vidaMaxHeroi);
         return Math.max(heroi.getNivel(), 1);
     }
+    /** quantidade do minério * (0,1 * larp do personagem), com no mínimo 1. */
+    private int calcularQuantidade(Rocha r) {
+    return Math.max((int) Math.round(r.getQuantidade() * (0.1 * larpHeroi)), 1);
+    }
+
+    public int getQuantidadeGanha() { return quantidadeGanha; }
 
 
    public int getCusto() {
@@ -258,8 +294,8 @@ public class BatalhaController {
         return mensagem;
     }
 
-    String tipo = escavacao ? "escavação" : (arvore != null ? "árvore" : "rocha");
-    String nome = escavacao ? "do tesouro" : (arvore != null ? arvore.getNome() : rocha.getNome_roc());
+    String tipo = geno ? "criatura" : (escavacao ? "escavação" : (arvore != null ? "árvore" : "rocha"));
+    String nome = geno ? "Geno" : (escavacao ? "do tesouro" : (arvore != null ? arvore.getNome() : rocha.getNome_roc()));
 
     if (equipamento != null && durabilidade < 1) {
         estado = Estado.DERROTA;
@@ -284,7 +320,8 @@ public class BatalhaController {
 
     if (vidaRocha <= 0) {
         estado = Estado.VITORIA;
-        String fim = arvore != null ? " foi derrubada!" : (escavacao ? " foi concluída!" : " foi quebrada!");
+        String fim = geno ? " foi derrotada!"
+                : (arvore != null ? " foi derrubada!" : (escavacao ? " foi concluída!" : " foi quebrada!"));
         log.append("\nA ").append(tipo).append(" ").append(nome).append(fim);
     } else if (vidaHeroi < custo) {
         estado = Estado.DERROTA;
@@ -336,19 +373,21 @@ public boolean excluirEquipamentoQuebrado() {
 }
 
     public boolean guardarNoInventario(int idPersonagem) {
-        if (estado != Estado.VITORIA || rocha == null) {
-            mensagem = "Só é possível guardar a rocha depois de vencer a batalha.";
-            return false;
-        }
-        try {
-            dao.guardarNoInventario(idPersonagem, rocha);
-            return true;
-        } catch (SQLException e) {
-            System.out.println(e);
-            mensagem = "Erro ao guardar no inventário: " + e.getMessage();
-            return false;
-        }
+    if (estado != Estado.VITORIA || rocha == null || geno) {
+        mensagem = "Só é possível guardar a rocha depois de vencer a batalha.";
+        return false;
     }
+    try {
+        int qtd = calcularQuantidade(rocha);
+        dao.guardarNoInventario(idPersonagem, rocha, qtd);
+        quantidadeGanha = qtd;
+        return true;
+    } catch (SQLException e) {
+        System.out.println(e);
+        mensagem = "Erro ao guardar no inventário: " + e.getMessage();
+        return false;
+    }
+}
 
 
     public boolean guardarMadeira(int idPersonagem) {
@@ -365,8 +404,8 @@ public boolean excluirEquipamentoQuebrado() {
             return false;
         }
     }
-    /** Sorteia um minério entre os permitidos e guarda no inventário. */
-public boolean guardarRecompensaEscavacao(int idPersonagem, List<String> nomesPermitidos) {
+
+    public boolean guardarRecompensaEscavacao(int idPersonagem, List<String> nomesPermitidos) {
     if (estado != Estado.VITORIA || !escavacao) {
         mensagem = "Só é possível pegar o prêmio depois de concluir a escavação.";
         return false;
@@ -378,8 +417,10 @@ public boolean guardarRecompensaEscavacao(int idPersonagem, List<String> nomesPe
     }
     Rocha premio = sorteada.get(0);
     try {
-        dao.guardarNoInventario(idPersonagem, premio);
+        int qtd = calcularQuantidade(premio);
+        dao.guardarNoInventario(idPersonagem, premio, qtd);
         recompensa = premio;
+        quantidadeGanha = qtd;
         return true;
     } catch (SQLException e) {
         System.out.println(e);
@@ -425,4 +466,5 @@ public boolean isEscavacao() { return escavacao; }
                 .trim()
                 .toLowerCase();
     }
+    
 }

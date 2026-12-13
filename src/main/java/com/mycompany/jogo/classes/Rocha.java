@@ -117,8 +117,8 @@ public class Rocha {
     }
 
     public int vidaNoNivel(int nivel) {
-        return getVida() * (1 + Math.max(nivel, 1) / 5);
-    }
+    return getVida();   
+}
 
     public String getColuna() {
         if (nome_roc == null) {
