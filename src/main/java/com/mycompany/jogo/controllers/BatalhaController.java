@@ -117,6 +117,14 @@ public class BatalhaController {
     }
 
     public boolean iniciarBatalha(String nomeRocha, Forgeiro heroi, Equipamento equipamento) {
+        return iniciarBatalha(nomeRocha, heroi, equipamento, -1);
+    }
+
+    /**
+     * Inicia a batalha começando com a energia que o herói ainda tem
+     * (energiaAtual &lt; 0 = energia cheia).
+     */
+    public boolean iniciarBatalha(String nomeRocha, Forgeiro heroi, Equipamento equipamento, int energiaAtual) {
         if (heroi == null) {
             mensagem = "Nenhum personagem foi escolhido.";
             return false;
@@ -138,7 +146,7 @@ public class BatalhaController {
 
         for (Rocha r : rochas) {
             if (normalizar(r.getNome_roc()).equals(procurado)) {
-                iniciar(r, heroi, equipamento);
+                iniciar(r, heroi, equipamento, energiaAtual);
                 return true;
             }
         }
@@ -151,10 +159,14 @@ public class BatalhaController {
     }
 
     public void iniciar(Rocha novaRocha, Forgeiro heroi, Equipamento equipamento) {
+        iniciar(novaRocha, heroi, equipamento, -1);
+    }
+
+    public void iniciar(Rocha novaRocha, Forgeiro heroi, Equipamento equipamento, int energiaAtual) {
         rocha = novaRocha;
         arvore = null;
         escavacao = false;
-        int nivel = prepararHeroi(heroi, equipamento);
+        int nivel = prepararHeroi(heroi, equipamento, energiaAtual);
 
         vidaInicialRocha = rocha.vidaNoNivel(nivel);
         vidaRocha = vidaInicialRocha;
@@ -183,6 +195,10 @@ public class BatalhaController {
         return true;
     }
     public boolean iniciarEscavacao(Forgeiro heroi, Equipamento equipamento) {
+        return iniciarEscavacao(heroi, equipamento, -1);
+    }
+
+    public boolean iniciarEscavacao(Forgeiro heroi, Equipamento equipamento, int energiaAtual) {
     if (heroi == null) {
         mensagem = "Nenhum personagem foi escolhido.";
         return false;
@@ -191,7 +207,7 @@ public class BatalhaController {
     arvore = null;
     escavacao = true;
     recompensa = null;
-    prepararHeroi(heroi, equipamento);
+    prepararHeroi(heroi, equipamento, energiaAtual);
 
     vidaInicialRocha = VIDA_ESCAVACAO;
     vidaRocha = vidaInicialRocha;
@@ -201,6 +217,10 @@ public class BatalhaController {
      }
 
     private int prepararHeroi(Forgeiro heroi, Equipamento equipamento) {
+        return prepararHeroi(heroi, equipamento, -1);
+    }
+
+    private int prepararHeroi(Forgeiro heroi, Equipamento equipamento, int energiaAtual) {
         this.equipamento = equipamento;
         nomeHeroi = heroi.getNome() == null ? "Mineiro" : heroi.getNome();
 
@@ -210,7 +230,7 @@ public class BatalhaController {
         golpesDados = 0;
 
         vidaMaxHeroi = (int) Math.round(heroi.getEnergia());
-        vidaHeroi = vidaMaxHeroi;
+        vidaHeroi = energiaAtual < 0 ? vidaMaxHeroi : Math.min(energiaAtual, vidaMaxHeroi);
         return Math.max(heroi.getNivel(), 1);
     }
 
@@ -284,6 +304,8 @@ public class BatalhaController {
         }
         try {
             dao.gastarDurabilidade(equipamento.getId_equi(), golpesDados);
+            // mantém o objeto em memória igual ao banco (a caverna continua usando o mesmo equipamento)
+            equipamento.setDurabilidade(Math.max(equipamento.getDurabilidade() - golpesDados, 0));
             golpesDados = 0;
             return true;
         } catch (SQLException e) {

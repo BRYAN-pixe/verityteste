@@ -44,7 +44,7 @@ public class LojaController {
         }
         if (forgeiroc.comprarMadeira(App.personagem.getId())) {
             aviso("Você comprou " + ForgeiroController.MADEIRA_COMPRADA + " madeiras por "
-                    + preco(ForgeiroController.PRECO_MADEIRA) + ".");
+                    + preco(ForgeiroController.PRECO_MADEIRA5) + ".");
         } else {
             aviso("Não foi possível comprar: dinheiro insuficiente.");
         }
@@ -81,7 +81,7 @@ public class LojaController {
             lblDinheiro.setText("Seu dinheiro: " + preco(dinheiro));
         }
 
-        btnMadeira.setText(ForgeiroController.MADEIRA_COMPRADA + " MADEIRAS - " + preco(ForgeiroController.PRECO_MADEIRA));
+        btnMadeira.setText(ForgeiroController.MADEIRA_COMPRADA + " MADEIRAS - " + preco(ForgeiroController.PRECO_MADEIRA5));
         btnEncantamento.setText("ENCANTAMENTO ALEATÓRIO - " + preco(ForgeiroController.PRECO_ENCANTAMENTO));
 
         OfertaLoja oferta = App.ofertaLoja;

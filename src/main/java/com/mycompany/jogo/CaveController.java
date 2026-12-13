@@ -42,6 +42,13 @@ public class CaveController {
     @FXML private Node painelBatalha;
     @FXML private HBox caixaRochas;
     @FXML private Label lblAviso;
+    @FXML private Label lblExpedicao;
+    @FXML private Button btnTrocarCaverna;
+
+    /** Picareta escolhida ao entrar; a pá (escavação) é usada só durante o tesouro. */
+    private Equipamento picareta;
+    /** Cartão da rocha em andamento; sai da tela quando ela é minerada. */
+    private Button cartaoAtual;
 
     @FXML private ImageView imgRocha;
     @FXML private Label lblNomeMinerio;
@@ -53,6 +60,7 @@ public class CaveController {
     @FXML private TextArea txtLog;
 
     @FXML public void initialize() {
+        picareta = App.equipamento;
         configurarCaverna();
         if (batalha.listarNomes().isEmpty()) {
             controller1.insPedra();
@@ -95,7 +103,7 @@ if (sorteadas.isEmpty()) {
 
       mostrar(painelRochas, true);
       mostrar(painelBatalha, false);
-    
+      atualizarExpedicao();
  }
 
 private Button criarCartaoTesouro() {
@@ -106,12 +114,12 @@ private Button criarCartaoTesouro() {
     Button cartao = new Button("Cavar tesouro", imagem);
     cartao.setContentDisplay(ContentDisplay.TOP);
     cartao.getStyleClass().add("rocha-button");
-    cartao.setOnAction(e -> iniciarEscavacao());
+    cartao.setOnAction(e -> iniciarEscavacao(cartao));
     return cartao;
 }
 
-private void iniciarEscavacao() {
-    Equipamento anterior = App.equipamento;   // a picareta escolhida antes
+private void iniciarEscavacao(Button cartao) {
+    Equipamento anterior = picareta;          // a picareta escolhida antes
 
     if (!vila.escolherEquipamento("pa", "Qual pá você quer usar?")) {
         App.equipamento = anterior;           // cancelou: mantém a picareta
@@ -123,7 +131,8 @@ private void iniciarEscavacao() {
         return;
     }
 
-    if (batalha.iniciarEscavacao(App.personagem, App.equipamento)) {
+    if (batalha.iniciarEscavacao(App.personagem, App.equipamento, App.energiaCaverna)) {
+        cartaoAtual = cartao;
         lblAviso.setText("");
         txtLog.clear();
         log(batalha.getMensagem());
@@ -165,7 +174,7 @@ private List<String> mineriosLuxoMesclado() {
         Button cartao = new Button(rocha.getNome_roc(), imagem);
         cartao.setContentDisplay(ContentDisplay.TOP);
         cartao.getStyleClass().add("rocha-button");
-        cartao.setOnAction(e -> iniciarBatalha(rocha.getNome_roc()));
+        cartao.setOnAction(e -> iniciarBatalha(rocha.getNome_roc(), cartao));
         return cartao;
     }
 
@@ -174,8 +183,10 @@ private List<String> mineriosLuxoMesclado() {
         return url == null ? null : new Image(url.toExternalForm());
     }
 
-    private void iniciarBatalha(String nome) {
-        if (batalha.iniciarBatalha(nome, App.personagem, App.equipamento)) {
+    private void iniciarBatalha(String nome, Button cartao) {
+        App.equipamento = picareta;
+        if (batalha.iniciarBatalha(nome, App.personagem, App.equipamento, App.energiaCaverna)) {
+            cartaoAtual = cartao;
             lblAviso.setText("");
             txtLog.clear();
             log(batalha.getMensagem());
@@ -212,11 +223,15 @@ private List<String> mineriosLuxoMesclado() {
 
     String erroDesgaste = "";
     String avisoQuebrado = "";
+    boolean escavou = batalha.isEscavacao();
 
     if (batalha.equipamentoQuebrou()) {
         String nomeEquip = batalha.getEquipamento().getNome_equi();
         if (batalha.excluirEquipamentoQuebrado()) {
             App.equipamento = null;
+            if (!escavou) {
+                picareta = null;   // a picareta quebrou: o resto da caverna é no braço
+            }
             avisoQuebrado = "\nO equipamento " + nomeEquip + " quebrou e foi excluído.";
         } else {
             erroDesgaste = "\n" + batalha.getMensagem();
@@ -250,16 +265,94 @@ private List<String> mineriosLuxoMesclado() {
         texto = "Você perdeu a batalha e saiu da caverna.";
     }
 
+    boolean venceu = batalha.getEstado() == Estado.VITORIA && App.personagem != null;
+    boolean continua = false;
+
+    if (venceu) {
+        // a energia que sobrou vale para a próxima rocha, até o jogador sair da caverna
+        App.energiaCaverna = batalha.getVidaHeroi();
+        App.mineriosDesdeTroca++;
+        int max = batalha.getVidaMaxHeroi();
+        if (App.energiaCaverna <= 0) {
+            texto += "\nVocê ficou sem energia e precisou sair da caverna.";
+        } else {
+            continua = true;
+            texto += "\nEnergia restante: " + App.energiaCaverna + " / " + max + ".";
+            if (App.mineriosDesdeTroca >= App.MINERIOS_PARA_TROCAR) {
+                texto += "\nVocê já pode escolher outra caverna!";
+            }
+        }
+    }
+
     texto += avisoQuebrado + erroDesgaste;
 
     Alert aviso = new Alert(AlertType.INFORMATION);
-    aviso.setTitle("Fim da batalha");
+    aviso.setTitle(continua ? "Rocha minerada" : "Fim da batalha");
     aviso.setHeaderText(null);
     aviso.setContentText(texto);
     aviso.showAndWait();
 
+    if (continua) {
+        voltarParaRochas();
+        return;
+    }
+    sairDaCaverna();
+}
+
+/** Mantém o jogador na caverna: tira a rocha minerada da tela e volta à escolha. */
+private void voltarParaRochas() {
+    if (cartaoAtual != null) {
+        caixaRochas.getChildren().remove(cartaoAtual);
+        cartaoAtual = null;
+    }
+    App.equipamento = picareta;
+    encerrada = false;
+    txtLog.clear();
+    lblAviso.setText(caixaRochas.getChildren().isEmpty()
+            ? "Você minerou todas as rochas desta caverna. Saia ou escolha outra caverna."
+            : "");
+    mostrar(painelBatalha, false);
+    mostrar(painelRochas, true);
+    atualizarExpedicao();
+}
+
+private void atualizarExpedicao() {
+    if (App.personagem == null) {
+        lblExpedicao.setText("");
+        btnTrocarCaverna.setDisable(true);
+        return;
+    }
+    int max = (int) Math.round(App.personagem.getEnergia());
+    int atual = App.energiaCaverna < 0 ? max : Math.min(App.energiaCaverna, max);
+    int faltam = Math.max(App.MINERIOS_PARA_TROCAR - App.mineriosDesdeTroca, 0);
+    lblExpedicao.setText("Energia: " + atual + " / " + max + "   |   "
+            + (faltam == 0
+                ? "Você pode escolher outra caverna"
+                : "Minérios para trocar de caverna: " + App.mineriosDesdeTroca + " / " + App.MINERIOS_PARA_TROCAR));
+    btnTrocarCaverna.setDisable(faltam > 0);
+}
+
+/** Sai da caverna: a energia volta a ser cheia na próxima entrada. */
+private void sairDaCaverna() throws IOException {
+    App.encerrarExpedicao();
     App.visitasCaverna++;
     App.setRoot("vila");
+}
+
+@FXML private void sair() throws IOException {
+    sairDaCaverna();
+}
+
+/** A cada 2 minérios o jogador pode ir para outra caverna sem perder a energia atual. */
+@FXML private void trocarCaverna() throws IOException {
+    if (App.mineriosDesdeTroca < App.MINERIOS_PARA_TROCAR) {
+        return;
+    }
+    App.mineriosDesdeTroca = 0;
+    App.cavernaSelecionada = null;
+    App.cavernasDisponiveis = Cavernas.sortearTres();
+    App.equipamento = picareta;
+    App.setRoot("cavernas");
 }
 
 

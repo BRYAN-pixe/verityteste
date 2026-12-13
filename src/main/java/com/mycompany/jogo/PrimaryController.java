@@ -19,6 +19,7 @@ public class PrimaryController {
     }
     @FXML
     private void switchToCavernas() throws IOException {
+        App.encerrarExpedicao();
         App.cavernaSelecionada = null;
         App.cavernasDisponiveis = Cavernas.sortearTres();
         App.setRoot("cavernas");
@@ -55,3 +56,4 @@ public class PrimaryController {
         }
 }
 }
+

@@ -33,6 +33,7 @@ public class VilaController {
 
     @FXML
     private void caverna() throws IOException {
+        App.encerrarExpedicao();
         App.cavernaSelecionada = null;
         App.cavernasDisponiveis = Cavernas.sortearTres();
         App.setRoot("cavernas");
