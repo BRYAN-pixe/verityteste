@@ -1,17 +1,23 @@
 package com.mycompany.jogo;
 
+import com.mycompany.jogo.classes.Encantamento;
 import com.mycompany.jogo.classes.Equipamento;
 import com.mycompany.jogo.classes.Forgeiro;
 import com.mycompany.jogo.classes.OfertaLoja;
 import com.mycompany.jogo.controllers.BatalhaController;
+import com.mycompany.jogo.controllers.EquipamentoController;
 import com.mycompany.jogo.controllers.ForgeiroController;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Random;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.Label;
 
 /**
@@ -21,6 +27,7 @@ public class LojaController {
 
     ForgeiroController forgeiroc = new ForgeiroController();
     BatalhaController batalha = new BatalhaController();
+    EquipamentoController equipamentoc = new EquipamentoController();
     Random random = new Random();
 
     @FXML private Label lblDinheiro;
@@ -28,6 +35,8 @@ public class LojaController {
     @FXML private Button btnEquipamento;
     @FXML private Button btnEncantamento;
     @FXML private Button btnPocao;
+        
+
 
     @FXML public void initialize() {
         if (App.personagem != null) {
@@ -67,6 +76,72 @@ public class LojaController {
             aviso("Você comprou " + oferta.getEquipamento().getNome_equi() + " por " + preco(oferta.getPreco()) + ".");
         } else {
             aviso("Não foi possível comprar: dinheiro insuficiente.");
+        }
+        atualizarTela();
+    }
+    @FXML private void comprarEncantamento() {
+        if (App.personagem == null) {
+            aviso("Nenhum personagem foi escolhido.");
+            return;
+        }
+        int id = App.personagem.getId();
+
+        List<Equipamento> equipamentos = equipamentoc.listarPorDono(id);
+        if (equipamentos.isEmpty()) {
+            aviso("Você não tem equipamentos para encantar.");
+            return;
+        }
+        boolean algumLivre = false;
+        for (Equipamento e : equipamentos) {
+            algumLivre |= e.getEncantamento() == 0;
+        }
+        if (!algumLivre) {
+            aviso("Todos os seus equipamentos já foram encantados.");
+            return;
+        }
+        int dinheiro = forgeiroc.listarInventario(id).getOrDefault("dinheiro", 0);
+        if (dinheiro < ForgeiroController.PRECO_ENCANTAMENTO) {
+            aviso("Dinheiro insuficiente: o encantamento custa " + preco(ForgeiroController.PRECO_ENCANTAMENTO) + ".");
+            return;
+        }
+
+        List<String> opcoes = new ArrayList<>();
+        for (Equipamento e : equipamentos) {
+            opcoes.add(e.getNome_equi() + " #" + e.getId_equi() + " (" + e.getTipo() + ", nível " + e.getNivel_equi()
+                    + ", durabilidade " + (int) e.getDurabilidade() + ")"
+                    + (e.getEncantamento() != 0 ? " [já encantado]" : ""));
+        }
+        ChoiceDialog<String> escolha = new ChoiceDialog<>(opcoes.get(0), opcoes);
+        escolha.setTitle("Encantamento");
+        escolha.setHeaderText(null);
+        escolha.setContentText("Qual equipamento você quer encantar? (" + preco(ForgeiroController.PRECO_ENCANTAMENTO) + ")");
+        Optional<String> escolhido = escolha.showAndWait();
+        if (!escolhido.isPresent()) {
+            return;
+        }
+
+        Equipamento alvo = equipamentos.get(opcoes.indexOf(escolhido.get()));
+        if (alvo.getEncantamento() != 0) {
+            aviso("Este equipamento já foi encantado. Um equipamento só pode ser encantado uma vez.");
+            return;
+        }
+
+        Encantamento encantamento = Encantamento.sortear(random);
+        String novoTipo = encantamento == Encantamento.TIPO ? Encantamento.novoTipo(alvo.getTipo(), random) : null;
+        switch (forgeiroc.encantar(id, alvo, encantamento, novoTipo)) {
+            case SUCESSO:
+                aviso("Encantamento " + encantamento.getCodigo() + " em " + alvo.getNome_equi() + ": "
+                        + encantamento.resumo(alvo, novoTipo) + ". Custo: " + preco(ForgeiroController.PRECO_ENCANTAMENTO) + ".");
+                break;
+            case JA_ENCANTADO:
+                aviso("Este equipamento não pode ser encantado (já foi encantado ou não é seu).");
+                break;
+            case SEM_DINHEIRO:
+                aviso("Não foi possível encantar: dinheiro insuficiente.");
+                break;
+            default:
+                aviso("Não foi possível encantar: erro ao acessar o banco.");
+                break;
         }
         atualizarTela();
     }

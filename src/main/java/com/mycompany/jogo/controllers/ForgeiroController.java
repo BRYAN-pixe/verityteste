@@ -2,6 +2,8 @@ package com.mycompany.jogo.controllers;
 
 
 import com.mycompany.jogo.DAOS.ForgeiroDAO;
+import com.mycompany.jogo.classes.Encantamento;
+import com.mycompany.jogo.classes.Equipamento;
 import com.mycompany.jogo.classes.Forgeiro;
 import com.mycompany.jogo.classes.OfertaLoja;
 import com.mycompany.jogo.classes.Rocha;
@@ -139,6 +141,15 @@ public class ForgeiroController {
         }catch(SQLException e) {
             System.out.println(e);
             return false;
+        }
+    }
+
+    public Encantamento.Resultado encantar(int idForgeiro, Equipamento equipamento, Encantamento encantamento, String novoTipo){
+        try{
+            return dao.encantar(idForgeiro, equipamento.getId_equi(), encantamento, novoTipo, PRECO_ENCANTAMENTO);
+        }catch(SQLException e) {
+            System.out.println(e);
+            return Encantamento.Resultado.ERRO;
         }
     }
 

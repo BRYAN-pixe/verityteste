@@ -1,6 +1,7 @@
 package com.mycompany.jogo.DAOS;
 
 import com.mycompany.jogo.DAOS.utils.Conexao;
+import com.mycompany.jogo.classes.Encantamento;
 import com.mycompany.jogo.classes.Equipamento;
 import com.mycompany.jogo.classes.Forgeiro;
 import com.mycompany.jogo.classes.Rocha;
@@ -254,6 +255,59 @@ public class ForgeiroDAO {
                     inserirEquipamento(connection, novo);
                     connection.commit();
                     return true;
+                } catch (SQLException e) {
+                    connection.rollback();
+                    throw e;
+                }
+            }
+        }
+
+        public static String sqlEncantar(Encantamento encantamento){
+            String alteracao;
+            switch (encantamento) {
+                case NIVEL:
+                    alteracao = "nivel_equi = nivel_equi + 1";
+                    break;
+                case DURABILIDADE:
+                    alteracao = "durabilidade = durabilidade * 2";
+                    break;
+                default:
+                    alteracao = "tipo = ?";
+                    break;
+            }
+            return "UPDATE equipamento SET " + alteracao + ", encantamento = " + encantamento.getCodigo()
+                 + " WHERE id_equi = ? AND dono = ? AND COALESCE(encantamento, 0) = 0";
+        }
+
+        public Encantamento.Resultado encantar(int idForgeiro, int idEquipamento, Encantamento encantamento, String novoTipo, double preco) throws SQLException{
+            String pagar = "UPDATE inventario SET dinheiro = dinheiro - ? WHERE id = ? AND dinheiro >= ?";
+
+            try (Connection connection = new Conexao().conectar()) {
+                connection.setAutoCommit(false);
+                try {
+                    try (PreparedStatement stmt = connection.prepareStatement(sqlEncantar(encantamento))) {
+                        int i = 1;
+                        if (encantamento == Encantamento.TIPO) {
+                            stmt.setString(i++, novoTipo);
+                        }
+                        stmt.setInt(i++, idEquipamento);
+                        stmt.setInt(i, idForgeiro);
+                        if (stmt.executeUpdate() == 0) {
+                            connection.rollback();
+                            return Encantamento.Resultado.JA_ENCANTADO;
+                        }
+                    }
+                    try (PreparedStatement stmt = connection.prepareStatement(pagar)) {
+                        stmt.setDouble(1, preco);
+                        stmt.setInt(2, idForgeiro);
+                        stmt.setDouble(3, preco);
+                        if (stmt.executeUpdate() == 0) {
+                            connection.rollback();
+                            return Encantamento.Resultado.SEM_DINHEIRO;
+                        }
+                    }
+                    connection.commit();
+                    return Encantamento.Resultado.SUCESSO;
                 } catch (SQLException e) {
                     connection.rollback();
                     throw e;
