@@ -31,8 +31,9 @@ public class ForgeiroController {
     public ForgeiroController() {
     }
    
-    public void inserirforgeiro(String nome, double larp, String classe, int nivel, double velocidade,  double forca, double capacidade, double energia, String genero){
-        Forgeiro forgeiro = new Forgeiro ( nome, larp, classe, nivel, velocidade, forca, capacidade, energia, genero);
+   public void inserirforgeiro(String nome, double larp, String classe, int nivel, double velocidade,  double forca, double capacidade, double energia, String genero){
+    Forgeiro forgeiro = new Forgeiro(nome, larp, classe, nivel, forca, velocidade, capacidade, energia, genero);
+    
         
            try {
                
@@ -200,5 +201,30 @@ public class ForgeiroController {
             System.out.println(e);
         } 
     }
+    public boolean pagarAluguel(int idForgeiro, double valor) {
+    try {
+        return dao.pagarAluguel(idForgeiro, valor);
+    } catch (SQLException e) {
+        System.out.println(e);
+        return false;
+    }
+}
+
+public int buscarDia(int idForgeiro) {
+    try {
+        return dao.buscarDia(idForgeiro);
+    } catch (SQLException e) {
+        System.out.println(e);
+        return 1;
+    }
+}
+
+public void salvarDia(int idForgeiro, int dia) {
+    try {
+        dao.salvarDia(idForgeiro, dia);
+    } catch (SQLException e) {
+        System.out.println(e);
+    }
+}
     
     }

@@ -18,11 +18,15 @@
     </padding>
 
     <!-- polo norte -->
-    <top>
-        <Button text="CAVERNA" onAction="#caverna" styleClass="local-button" BorderPane.alignment="CENTER"/>
-    </top>
+<top>
+    <StackPane>
+        <Button text="CAVERNA" onAction="#caverna" styleClass="local-button" StackPane.alignment="CENTER"/>
+        <Label fx:id="lblStatus" StackPane.alignment="TOP_RIGHT" textAlignment="RIGHT"
+               style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #F2E8DE; -fx-background-color: rgba(0,0,0,0.55); -fx-padding: 8 14 8 14; -fx-background-radius: 8;"/>
+    </StackPane>
+</top>
 
-    <!-- polo sul -->
+<!-- polo sul -->
 <bottom>
     <StackPane>
         <Button text="LOJA" onAction="#loja" styleClass="local-button" StackPane.alignment="CENTER"/>

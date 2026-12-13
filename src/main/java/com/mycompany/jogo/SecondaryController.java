@@ -130,6 +130,7 @@ forgeiroc.inserirforgeiro(nome.getText(), 3, classe.getValue(), 1, 5, 3, 4, 60, 
         Optional<String> resultado = escolha.showAndWait();
         if (resultado.isPresent()) {
             App.personagem = personagens.get(opcoes.indexOf(resultado.get()));
+            App.dia = forgeiroc.buscarDia(App.personagem.getId());
             App.setRoot("vila");
             
             equips.inserirequipamento("picareta_madeira", -1, "picareta", 1000, 0, personagens.get(opcoes.indexOf(resultado.get())).getId());

@@ -18,7 +18,8 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.ChoiceDialog;
 import javafx.scene.layout.HBox;
 import javafx.scene.control.TextArea;
-
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 
 public class VilaController {
 
@@ -31,6 +32,25 @@ public class VilaController {
         int numero = random.nextInt(100) + 1;
 
     @FXML private HBox menuLoja;
+    @FXML private Label lblStatus;
+
+@FXML
+public void initialize() {
+    atualizarStatus();
+}
+
+private void atualizarStatus() {
+    if (lblStatus == null) {
+        return;
+    }
+    int dinheiro = App.personagem == null ? 0
+            : forgeiroc.listarInventario(App.personagem.getId()).getOrDefault("dinheiro", 0);
+    int proximoAluguel = (App.dia / App.DIAS_ALUGUEL + 1) * App.DIAS_ALUGUEL;
+
+    lblStatus.setText("Dia " + App.dia
+            + "\nDinheiro: " + String.format(Locale.forLanguageTag("pt-BR"), "R$ %.2f", (double) dinheiro)
+            + "\nAluguel no dia " + proximoAluguel + ": R$ " + proximoAluguel);
+}
 
     @FXML
     private void caverna() throws IOException {
@@ -163,9 +183,9 @@ public class VilaController {
     } else {
         aviso("Não foi possível vender: quantidade insuficiente no inventário.");
     }
+    atualizarStatus();
 }
-    @FXML
-private void inventario() {
+    @FXML private void inventario() {
     if (App.personagem == null) {
         aviso("Nenhum personagem foi escolhido.");
         return;

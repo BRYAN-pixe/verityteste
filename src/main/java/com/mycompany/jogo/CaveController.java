@@ -243,8 +243,7 @@ private List<String> mineriosLuxoMesclado() {
         Alert vitoria = new Alert(AlertType.INFORMATION);
         vitoria.setTitle("VITÓRIA!");
         vitoria.setHeaderText("Você derrotou o Geno!");
-        vitoria.setContentText("Depois de " + App.ANDAR_GENO + " andares, o Geno caiu e a "
-                + "caverna está livre. Parabéns, o jogo acabou!"
+        vitoria.setContentText("Depois de " + App.ANDAR_GENO + " andares, você consegui pegar o genos e pagar o alugel!"
                 + avisoQuebrado + erroDesgaste);
         vitoria.showAndWait();
 
@@ -350,6 +349,7 @@ private void atualizarExpedicao() {
 /** Sai da caverna: a energia volta a ser cheia na próxima entrada. */
 private void sairDaCaverna() throws IOException {
     App.encerrarExpedicao();
+    App.sairDaCaverna();
     App.visitasCaverna++;
     App.setRoot("vila");
 }
@@ -430,4 +430,5 @@ private void iniciarBatalhaGeno() {
         no.setVisible(visivel);
         no.setManaged(visivel);
     }
+    
 }

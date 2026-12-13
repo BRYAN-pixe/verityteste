@@ -7,7 +7,7 @@ public class OfertaLoja {
 
     public static final String[] TIPOS = {"machado", "picareta", "pa"};
     public static final double FATOR_DURABILIDADE = 0.5;
-    public static final int MULTIPLICADOR_PRECO = 3;
+    public static final int MULTIPLICADOR_PRECO = 5;
 
     private final Equipamento equipamento;
     private final double preco;

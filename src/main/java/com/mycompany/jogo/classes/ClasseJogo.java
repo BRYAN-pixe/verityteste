@@ -1,10 +1,6 @@
 package com.mycompany.jogo.classes;
 
-/**
- * Status de combate de cada classe, no modelo do Otto: vida e dano, com +10%
- * a cada nível. A vida do personagem é a energia que ele gasta a cada golpe.
- * Para criar uma classe nova é só adicionar uma linha aqui.
- */
+
 public enum ClasseJogo {
     MINERADOR(50, 25),
     FORGEIRO(70, 15),

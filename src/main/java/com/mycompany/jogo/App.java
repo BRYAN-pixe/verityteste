@@ -11,6 +11,10 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import com.mycompany.jogo.controllers.ForgeiroController;
+import java.util.Locale;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
 
 import java.io.IOException;
 import static javafx.application.Application.launch;
@@ -30,7 +34,6 @@ public class App extends Application {
     public static Caverna cavernaSelecionada;
     /** Andar atual da expedição (começa em 1). */
 public static int andar = 1;
-/** Ao chegar neste andar o jogador enfrenta o Geno automaticamente. */
 public static final int ANDAR_GENO = 11;
 
     public static final int MINERIOS_PARA_TROCAR = 2;
@@ -38,6 +41,10 @@ public static final int ANDAR_GENO = 11;
     public static int energiaCaverna = -1;
 
     public static int mineriosDesdeTroca = 0;
+    
+    public static int dia = 1;
+    
+    public static final int DIAS_ALUGUEL = 5;
 
     public static void encerrarExpedicao() {
     energiaCaverna = -1;
@@ -50,6 +57,51 @@ public static void reiniciarJogo() {
     equipamento = null;
     cavernaSelecionada = null;
     visitasCaverna = 0;
+    dia = 1;
+    salvarDia();                     // o banco também volta para o dia 1
+}
+
+/** Grava o dia atual do personagem escolhido. */
+private static void salvarDia() {
+    if (personagem != null) {
+        new ForgeiroController().salvarDia(personagem.getId(), dia);
+    }
+}
+
+/** Toda saída da caverna passa por aqui: sobe o dia, cobra o aluguel e volta à vila. */
+public static void sairDaCaverna() throws IOException {
+    encerrarExpedicao();
+    visitasCaverna++;
+    dia++;
+
+    if (!cobrarAluguel()) {          // não conseguiu pagar: fim de jogo
+        reiniciarJogo();
+        setRoot("inicio");
+        return;
+    }
+    salvarDia();                     // só salva depois de pagar o aluguel
+    setRoot("vila");
+}
+
+/** Devolve false se o jogador não conseguiu pagar (perdeu o jogo). */
+private static boolean cobrarAluguel() {
+    if (dia % DIAS_ALUGUEL != 0 || personagem == null) {
+        return true;
+    }
+    int valor = 1 * dia;             // taxa = 1 * número de dias
+    String texto = String.format(Locale.forLanguageTag("pt-BR"), "R$ %.2f", (double) valor);
+
+    boolean pagou = new ForgeiroController().pagarAluguel(personagem.getId(), valor);
+
+    Alert aviso = new Alert(pagou ? AlertType.INFORMATION : AlertType.ERROR);
+    aviso.setTitle(pagou ? "Aluguel pago" : "FIM DE JOGO");
+    aviso.setHeaderText(null);
+    aviso.setContentText(pagou
+            ? "Dia " + dia + ": você pagou " + texto + " de aluguel."
+            : "Dia " + dia + ": você não conseguiu pagar o aluguel de " + texto
+              + ".\nVocê perdeu o jogo!");
+    aviso.showAndWait();
+    return pagou;
 }
 
     @Override
