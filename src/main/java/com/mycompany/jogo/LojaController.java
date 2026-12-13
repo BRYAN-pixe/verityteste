@@ -1,6 +1,7 @@
 package com.mycompany.jogo;
 
 import com.mycompany.jogo.classes.Equipamento;
+import com.mycompany.jogo.classes.Forgeiro;
 import com.mycompany.jogo.classes.OfertaLoja;
 import com.mycompany.jogo.controllers.BatalhaController;
 import com.mycompany.jogo.controllers.ForgeiroController;
@@ -14,7 +15,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 
 /**
- * Loja: 5 madeiras, um equipamento aleatório e um encantamento aleatório (que ainda não faz nada).
+ * Loja: 5 madeiras, um equipamento aleatório, um encantamento aleatório (que ainda não faz nada) e a poção mágica.
  */
 public class LojaController {
 
@@ -26,6 +27,7 @@ public class LojaController {
     @FXML private Button btnMadeira;
     @FXML private Button btnEquipamento;
     @FXML private Button btnEncantamento;
+    @FXML private Button btnPocao;
 
     @FXML public void initialize() {
         if (App.personagem != null) {
@@ -69,6 +71,30 @@ public class LojaController {
         atualizarTela();
     }
 
+    @FXML private void comprarPocao() {
+        if (App.personagem == null) {
+            aviso("Nenhum personagem foi escolhido.");
+            return;
+        }
+        int id = App.personagem.getId();
+        double custo = forgeiroc.custoPocao(id);
+        if (custo < 0) {
+            aviso("Não foi possível calcular o preço da poção.");
+            return;
+        }
+        if (forgeiroc.comprarPocao(id, custo)) {
+            Forgeiro atualizado = forgeiroc.buscar(id);
+            if (atualizado != null) {
+                App.personagem = atualizado;
+            }
+            aviso("Você tomou a poção mágica por " + preco(custo) + " e subiu para o nível "
+                    + App.personagem.getNivel() + "!");
+        } else {
+            aviso("Não foi possível comprar: dinheiro insuficiente.");
+        }
+        atualizarTela();
+    }
+
     @FXML private void voltar() throws IOException {
         App.setRoot("vila");
     }
@@ -83,6 +109,12 @@ public class LojaController {
 
         btnMadeira.setText(ForgeiroController.MADEIRA_COMPRADA + " MADEIRAS - " + preco(ForgeiroController.PRECO_MADEIRA5));
         btnEncantamento.setText("ENCANTAMENTO ALEATÓRIO - " + preco(ForgeiroController.PRECO_ENCANTAMENTO));
+
+        double custoPocao = App.personagem == null ? -1 : forgeiroc.custoPocao(App.personagem.getId());
+        btnPocao.setText(custoPocao < 0
+                ? "POÇÃO MÁGICA (sobe de nível)"
+                : "POÇÃO MÁGICA (sobe de nível) - " + preco(custoPocao));
+        btnPocao.setDisable(custoPocao < 0);
 
         OfertaLoja oferta = App.ofertaLoja;
         if (oferta == null) {

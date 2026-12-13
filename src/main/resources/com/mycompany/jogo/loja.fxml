@@ -25,6 +25,7 @@
         <Button fx:id="btnMadeira" onAction="#comprarMadeira" styleClass="cat-button" style="-fx-pref-width: 900px; -fx-font-size: 28px;"/>
         <Button fx:id="btnEquipamento" onAction="#comprarEquipamento" styleClass="cat-button" style="-fx-pref-width: 900px; -fx-font-size: 28px;"/>
         <Button fx:id="btnEncantamento" styleClass="cat-button" style="-fx-pref-width: 900px; -fx-font-size: 28px;"/>
+        <Button fx:id="btnPocao" onAction="#comprarPocao" styleClass="cat-button" style="-fx-pref-width: 900px; -fx-font-size: 28px;"/>
     </VBox>
 
     <Button text="VOLTAR" onAction="#voltar" styleClass="cat-button"/>

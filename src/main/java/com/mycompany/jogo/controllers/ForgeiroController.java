@@ -104,6 +104,35 @@ public class ForgeiroController {
         }
     }
 
+    /** Preço da poção mágica para o personagem: (10 * nível) - velocidade; -1 se não achar. */
+    public double custoPocao(int idForgeiro){
+        try{
+            return dao.custoPocao(idForgeiro);
+        }catch(SQLException e) {
+            System.out.println(e);
+            return -1;
+        }
+    }
+
+    public boolean comprarPocao(int idForgeiro, double preco){
+        try{
+            return dao.comprarPocao(idForgeiro, preco);
+        }catch(SQLException e) {
+            System.out.println(e);
+            return false;
+        }
+    }
+
+    /** Recarrega o personagem do banco (nível e status novos). */
+    public Forgeiro buscar(int idForgeiro){
+        for (Forgeiro f : listar()) {
+            if (f.getId() == idForgeiro) {
+                return f;
+            }
+        }
+        return null;
+    }
+
     public boolean comprarEquipamento(int idForgeiro, OfertaLoja oferta){
         try{
             return dao.comprarEquipamento(idForgeiro, oferta.getEquipamento(), oferta.getPreco());
@@ -136,10 +165,26 @@ public class ForgeiroController {
             System.out.println(e);
         } 
 }
-    public void upar(int id, int nivel){
+    public void uparf(int id, int nivel){
         Forgeiro forgeiro = new Forgeiro (nivel, id);
         try{
         dao.uparforgeiro(forgeiro);
+        }catch(SQLException e) {
+            System.out.println(e);
+        } 
+    }
+    public void uparl(int id, int nivel){
+        Forgeiro forgeiro = new Forgeiro (nivel, id);
+        try{
+        dao.uparlenhador(forgeiro);
+        }catch(SQLException e) {
+            System.out.println(e);
+        } 
+    }
+    public void uparm(int id, int nivel){
+        Forgeiro forgeiro = new Forgeiro (nivel, id);
+        try{
+        dao.uparminerador(forgeiro);
         }catch(SQLException e) {
             System.out.println(e);
         } 
