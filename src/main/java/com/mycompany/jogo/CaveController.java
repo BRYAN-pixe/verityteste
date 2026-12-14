@@ -259,7 +259,8 @@ private List<String> mineriosLuxoMesclado() {
         } else if (batalha.isEscavacao()) {
             if (batalha.guardarRecompensaEscavacao(App.personagem.getId(), mineriosLuxoMesclado())) {
                 texto = "Você desenterrou o tesouro e encontrou " + batalha.getQuantidadeGanha() + "x "
-                   + batalha.getRecompensa().getNome_roc() + "! Elas foram colocadas no seu inventário.";
+                   + batalha.getRecompensa().getNome_roc() + "! Elas foram colocadas no seu inventário."
+                   + avisoCapacidade(batalha.getRecompensa().getNome_roc());
 
             } else {
                 texto = "Você desenterrou o tesouro, mas não foi possível guardar o prêmio.\n"
@@ -268,7 +269,8 @@ private List<String> mineriosLuxoMesclado() {
         } else {
             String nome = batalha.getNomeRocha();
             if (batalha.guardarNoInventario(App.personagem.getId())) {
-                texto = "Você venceu! " + batalha.getQuantidadeGanha() + "x " + nome + " foram colocadas no seu inventário.";
+                texto = "Você venceu! " + batalha.getQuantidadeGanha() + "x " + nome + " foram colocadas no seu inventário."
+                        + avisoCapacidade(nome);
             } else {
                 texto = "Você venceu, mas não foi possível guardar a rocha " + nome
                         + " no inventário.\n" + batalha.getMensagem();
@@ -310,6 +312,14 @@ private List<String> mineriosLuxoMesclado() {
         return;
     }
     sairDaCaverna();
+}
+
+private String avisoCapacidade(String nome) {
+    if (!batalha.isLimitadoPelaCapacidade()) {
+        return "";
+    }
+    return "\nSua capacidade é " + batalha.getCapacidadeHeroi() + ": você só carrega até "
+            + batalha.getCapacidadeHeroi() + " de " + nome + " e o que passou disso ficou para trás.";
 }
 
 /** Mantém o jogador na caverna: tira a rocha minerada da tela e volta à escolha. */

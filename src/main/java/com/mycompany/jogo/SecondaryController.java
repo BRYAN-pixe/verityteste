@@ -131,7 +131,7 @@ forgeiroc.inserirforgeiro(nome.getText(), 3, classe.getValue(), 1, 5, 3, 4, 60, 
         if (resultado.isPresent()) {
             App.personagem = personagens.get(opcoes.indexOf(resultado.get()));
             App.dia = forgeiroc.buscarDia(App.personagem.getId());
-            App.setRoot("vila");
+            App.setRoot("historia");   // história e regras; o botão avançar leva à vila
             
             equips.inserirequipamento("picareta_madeira", -1, "picareta", 1000, 0, personagens.get(opcoes.indexOf(resultado.get())).getId());
             equips.inserirequipamento("machado_madeira", -1, "machado", 1000, 0, personagens.get(opcoes.indexOf(resultado.get())).getId());

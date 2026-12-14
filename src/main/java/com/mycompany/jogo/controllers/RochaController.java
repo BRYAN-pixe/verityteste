@@ -112,7 +112,7 @@ public void insRubi(){
 
 public void insGeloide(){
     Rocha rocha = new Rocha();
-    rocha.setNome_roc("Gelóide");
+    rocha.setNome_roc("Geloide");
     rocha.setTamanho(1);
     rocha.setDureza(3);
     rocha.setQuantidade(3);
@@ -176,7 +176,7 @@ public void insOrganilite(){
 
 public void insFoxurus(){
     Rocha rocha = new Rocha();
-    rocha.setNome_roc("Fóxurus");
+    rocha.setNome_roc("Foxurus");
     rocha.setTamanho(1);
     rocha.setDureza(5);
     rocha.setQuantidade(2);

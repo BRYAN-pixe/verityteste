@@ -62,7 +62,9 @@ public class BatalhaController {
     private Estado estado = Estado.SEM_BATALHA;
     private String mensagem = "";
     private double larpHeroi;
+    private double capacidadeHeroi;
     private int quantidadeGanha;
+    private boolean limitadoPelaCapacidade;
 
     public BatalhaController() {
         this(new BatalhaDAO(), new Random());
@@ -253,6 +255,7 @@ public boolean isGeno() { return geno; }
         this.equipamento = equipamento;
         nomeHeroi = heroi.getNome() == null ? "Mineiro" : heroi.getNome();
         larpHeroi = heroi.getLarp();
+        capacidadeHeroi = heroi.getCapacidade();
 
         int capacidade = equipamento == null ? 0 : equipamento.getNivel_equi();
         danoHeroi = Math.max((int) Math.round(heroi.getForca() + capacidade), 0);
@@ -265,8 +268,14 @@ public boolean isGeno() { return geno; }
     }
     /** quantidade do minério * (0,1 * larp do personagem), com no mínimo 1. */
     private int calcularQuantidade(Rocha r) {
-    return Math.max((int) Math.round(r.getQuantidade() * (0.1 * larpHeroi)), 1);
+        return Math.max((int) Math.round(r.getQuantidade() * (0.1 * larpHeroi)), 1);
     }
+
+    /** Limite do total de cada minério no inventário. */
+    public int getCapacidadeHeroi() { return (int) Math.round(capacidadeHeroi); }
+
+    /** true se o total do minério bateu na capacidade e parte (ou tudo) não foi guardado. */
+    public boolean isLimitadoPelaCapacidade() { return limitadoPelaCapacidade; }
 
     public int getQuantidadeGanha() { return quantidadeGanha; }
 
@@ -379,8 +388,8 @@ public boolean excluirEquipamentoQuebrado() {
     }
     try {
         int qtd = calcularQuantidade(rocha);
-        dao.guardarNoInventario(idPersonagem, rocha, qtd);
-        quantidadeGanha = qtd;
+        quantidadeGanha = dao.guardarNoInventarioLimitado(idPersonagem, rocha, qtd, getCapacidadeHeroi());
+        limitadoPelaCapacidade = quantidadeGanha < qtd;
         return true;
     } catch (SQLException e) {
         System.out.println(e);
@@ -418,9 +427,9 @@ public boolean excluirEquipamentoQuebrado() {
     Rocha premio = sorteada.get(0);
     try {
         int qtd = calcularQuantidade(premio);
-        dao.guardarNoInventario(idPersonagem, premio, qtd);
+        quantidadeGanha = dao.guardarNoInventarioLimitado(idPersonagem, premio, qtd, getCapacidadeHeroi());
+        limitadoPelaCapacidade = quantidadeGanha < qtd;
         recompensa = premio;
-        quantidadeGanha = qtd;
         return true;
     } catch (SQLException e) {
         System.out.println(e);
