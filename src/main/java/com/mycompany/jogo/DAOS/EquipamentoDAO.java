@@ -86,7 +86,7 @@ import java.util.List;
         }
             }
         public List<Equipamento> listarPorDono(int dono) throws SQLException{
-             String sql = "SELECT * FROM equipamento WHERE dono = ? ORDER BY id_equi";
+             String sql = "SELECT * FROM equipamento WHERE dono = ? ORDER BY id_equi DESC";   // o último criado primeiro
              List<Equipamento> lista = new ArrayList<>();
 
              try (Connection connection = new Conexao().conectar();

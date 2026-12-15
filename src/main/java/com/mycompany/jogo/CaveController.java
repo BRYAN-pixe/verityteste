@@ -358,10 +358,9 @@ private void atualizarExpedicao() {
 
 /** Sai da caverna: a energia volta a ser cheia na próxima entrada. */
 private void sairDaCaverna() throws IOException {
-    App.encerrarExpedicao();
+    // App.sairDaCaverna já encerra a expedição, passa o dia, cobra o aluguel
+    // e abre a vila (ou a tela "pego"); não pode abrir outra tela depois dela
     App.sairDaCaverna();
-    App.visitasCaverna++;
-    App.setRoot("vila");
 }
 
 @FXML private void sair() throws IOException {

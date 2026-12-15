@@ -2,16 +2,15 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package com.mycompany.jogo;
+package Banco;
 
 /**
  *
  * @author SAMSUNG
  */
-public class PgAdmin {
-    
+public class pgadmin {
     /*
-CREATE TABLE IF NOT EXISTS forgeiro (
+    CREATE TABLE IF NOT EXISTS forgeiro (
     id          SERIAL PRIMARY KEY,
     nome        VARCHAR(100)     NOT NULL,
     larp        DOUBLE PRECISION NOT NULL DEFAULT 1,
@@ -60,11 +59,11 @@ CREATE TABLE IF NOT EXISTS inventario (
     ouro       INTEGER NOT NULL DEFAULT 0,
     platina    INTEGER NOT NULL DEFAULT 0,
     rubi       INTEGER NOT NULL DEFAULT 0,
-    geloide    INTEGER NOT NULL DEFAULT 0,   -- Geloide (Gelóide)
+    geloide    INTEGER NOT NULL DEFAULT 0,   
     esmeralda  INTEGER NOT NULL DEFAULT 0,
     vulcanite  INTEGER NOT NULL DEFAULT 0,
     organilite INTEGER NOT NULL DEFAULT 0,
-    foxurus    INTEGER NOT NULL DEFAULT 0,   -- Foxurus (Fóxurus)
+    foxurus    INTEGER NOT NULL DEFAULT 0,  
     raionita   INTEGER NOT NULL DEFAULT 0,
     diamante   INTEGER NOT NULL DEFAULT 0,
     aurius     INTEGER NOT NULL DEFAULT 0,
@@ -81,9 +80,7 @@ CREATE TABLE IF NOT EXISTS ambiente (
     minerios   TEXT,
     nivel_min  INTEGER      NOT NULL DEFAULT 1
 );
-
-
-
-
-*/
+    
+    
+    */
 }

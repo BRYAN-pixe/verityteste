@@ -26,7 +26,7 @@ public class ForgeiroDAO {
     
         public void inserirforgeiro (Forgeiro forgeiro) throws SQLException{
             
-        String sql = "INSERT INTO forgeiro(nome, larp, classe, nivel, forca, velocidade, capacidade, energia, genero ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id";
+        String sql = "INSERT INTO forgeiro(nome, larp, classe, nivel, velocidade, forca, capacidade, energia, genero ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id";
        Conexao conexao = new Conexao();
         
             Connection connection =  conexao.conectar();
@@ -36,8 +36,8 @@ public class ForgeiroDAO {
            stmt.setDouble(2, forgeiro.getLarp());
            stmt.setString(3, forgeiro.getClasse());
            stmt.setInt(4, forgeiro.getNivel());
-           stmt.setDouble(5, forgeiro.getForca());
-           stmt.setDouble(6, forgeiro.getVelocidade());
+           stmt.setDouble(5, forgeiro.getVelocidade());
+           stmt.setDouble(6, forgeiro.getForca());
            stmt.setDouble(7, forgeiro.getCapacidade());
            stmt.setDouble(8, forgeiro.getEnergia());
            stmt.setString(9, forgeiro.getGenero());
@@ -159,7 +159,7 @@ public class ForgeiroDAO {
             }
         }
 
-        /** Custo da poção mágica: (10 * nível) - velocidade, nunca abaixo de zero. */
+
         public double custoPocao(int idForgeiro) throws SQLException{
             String sql = "SELECT nivel, velocidade FROM forgeiro WHERE id = ?";
             try (Connection connection = new Conexao().conectar();
@@ -169,7 +169,7 @@ public class ForgeiroDAO {
                     if (!rs.next()) {
                         return -1;
                     }
-                    return Math.max(15.0 * rs.getInt("nivel") - rs.getDouble("velocidade"), 0);
+                    return Math.max(20.0 * rs.getInt("nivel") - rs.getDouble("velocidade"), 0);
                 }
             }
         }
@@ -213,15 +213,14 @@ public class ForgeiroDAO {
             }
         }
 
-        /** Mesmos ganhos por nível de uparlenhador / uparminerador / uparforgeiro. */
         static String sqlSubirNivel(String classe){
             if ("Lenhador".equalsIgnoreCase(classe)) {
-                return "UPDATE forgeiro SET nivel=nivel+1, energia=energia+5, capacidade=capacidade+1, forca=forca+4, larp=larp+1, velocidade=velocidade+3 WHERE id=?";
+                return "UPDATE forgeiro SET nivel=nivel+1, energia=energia+5, capacidade=capacidade+1, forca=forca+2, larp=larp+1, velocidade=velocidade+2 WHERE id=?";
             }
             if ("Minerador".equalsIgnoreCase(classe)) {
-                return "UPDATE forgeiro SET nivel=nivel+1, energia=energia+6, capacidade=capacidade+1, forca=forca+3, larp=larp+2, velocidade=velocidade+2 WHERE id=?";
+                return "UPDATE forgeiro SET nivel=nivel+1, energia=energia+6, capacidade=capacidade+1, forca=forca+2, larp=larp+1, velocidade=velocidade+2 WHERE id=?";
             }
-            return "UPDATE forgeiro SET nivel=nivel+1, energia=energia+5, capacidade=capacidade+2, forca=forca+2, larp=larp+2, velocidade=velocidade+3 WHERE id=?";
+            return "UPDATE forgeiro SET nivel=nivel+1, energia=energia+5, capacidade=capacidade+2, forca=forca+2, larp=larp+1, velocidade=velocidade+1 WHERE id=?";
         }
 
         public boolean comprarMadeira(int idForgeiro, int quantidade, double preco) throws SQLException{
@@ -345,18 +344,29 @@ public class ForgeiroDAO {
         
         public void deletarforgeiro (int id) throws SQLException{
                 
-        String sql = "DELETE FROM forgeiro where id=?";
-       Conexao conexao = new Conexao();
-        
-            Connection connection =  conexao.conectar();
-            PreparedStatement stmt = connection.prepareStatement(sql);
-           
-    
-           stmt.setInt(1, id);
-        
-         
-            
-            int linhasAfetadas = stmt.executeUpdate();
+        // apaga primeiro o que depende do personagem (funciona mesmo sem ON DELETE CASCADE)
+        int linhasAfetadas;
+        try (Connection connection = new Conexao().conectar()) {
+            connection.setAutoCommit(false);
+            try {
+                for (String filho : new String[] {
+                        "DELETE FROM equipamento WHERE dono = ?",
+                        "DELETE FROM inventario WHERE id = ?"}) {
+                    try (PreparedStatement stmt = connection.prepareStatement(filho)) {
+                        stmt.setInt(1, id);
+                        stmt.executeUpdate();
+                    }
+                }
+                try (PreparedStatement stmt = connection.prepareStatement("DELETE FROM forgeiro where id=?")) {
+                    stmt.setInt(1, id);
+                    linhasAfetadas = stmt.executeUpdate();
+                }
+                connection.commit();
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
+        }
             
             if (linhasAfetadas > 0){
                 System.out.println("Forgeiro deletado com sucesso!!");}
@@ -383,8 +393,8 @@ public class ForgeiroDAO {
                 rs.getDouble("larp"),
                 rs.getString("classe"),
                 rs.getInt("nivel"),
-                rs.getDouble("forca"),
                 rs.getDouble("velocidade"),
+                rs.getDouble("forca"),
                 rs.getDouble("capacidade"),
                 rs.getDouble("energia"),
                 rs.getString("genero")
@@ -411,57 +421,7 @@ public class ForgeiroDAO {
         return stmt.executeUpdate() > 0;
     }
 }
-         public void uparforgeiro (Forgeiro forgeiro) throws SQLException{
-                
-        String sql = "UPDATE forgeiro set nivel=nivel+1, energia=energia+5, capacidade=capacidade+2, forca=forca+2, larp=larp+2, velocidade=velocidade+2 where id=?";
-       Conexao conexao = new Conexao();
-        
-            Connection connection =  conexao.conectar();
-            PreparedStatement stmt = connection.prepareStatement(sql);
-           
-           stmt.setInt(1, forgeiro.getNivel());
-           stmt.setInt(2, forgeiro.getId());
          
-            
-            int linhasAfetadas = stmt.executeUpdate();
-            
-            if (linhasAfetadas > 0){
-                System.out.println("Forgeiro evoluido com sucesso!!");}
-            }
-         public void uparlenhador (Forgeiro forgeiro) throws SQLException{
-                
-        String sql = "UPDATE forgeiro set nivel=nivel+1, energia=energia+4, capacidade=capacidade+1, forca=forca+3, larp=larp+1, velocidade=velocidade+4 where id=?";
-       Conexao conexao = new Conexao();
-        
-            Connection connection =  conexao.conectar();
-            PreparedStatement stmt = connection.prepareStatement(sql);
-           
-           stmt.setInt(1, forgeiro.getNivel());
-           stmt.setInt(2, forgeiro.getId());
-         
-            
-            int linhasAfetadas = stmt.executeUpdate();
-            
-            if (linhasAfetadas > 0){
-                System.out.println("Forgeiro evoluido com sucesso!!");}
-            }
-         public void uparminerador (Forgeiro forgeiro) throws SQLException{
-                
-        String sql = "UPDATE forgeiro set nivel=nivel+1, energia=energia+6, capacidade=capacidade+1, forca=forca+3, larp=larp+2, velocidade=velocidade+2 where id=?";
-       Conexao conexao = new Conexao();
-        
-            Connection connection =  conexao.conectar();
-            PreparedStatement stmt = connection.prepareStatement(sql);
-           
-           stmt.setInt(1, forgeiro.getNivel());
-           stmt.setInt(2, forgeiro.getId());
-         
-            
-            int linhasAfetadas = stmt.executeUpdate();
-            
-            if (linhasAfetadas > 0){
-                System.out.println("Forgeiro evoluido com sucesso!!");}
-            }
          public boolean pagarAluguel(int idForgeiro, double valor) throws SQLException {
     String sql = "UPDATE inventario SET dinheiro = dinheiro - ? WHERE id = ? AND dinheiro >= ?";
 

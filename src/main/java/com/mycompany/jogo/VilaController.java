@@ -155,10 +155,10 @@ private void atualizarStatus() {
     int disponivel = vendendoMadeira ? madeira : inventario.get(rocha.getColuna());
 
     List<Integer> quantidades = new ArrayList<>();
-    for (int i = 1; i <= disponivel; i++) {
+    for (int i = disponivel; i >= 1; i--) {   // maior quantidade primeiro
         quantidades.add(i);
     }
-    ChoiceDialog<Integer> escolhaQuantidade = new ChoiceDialog<Integer>(1, quantidades);
+    ChoiceDialog<Integer> escolhaQuantidade = new ChoiceDialog<Integer>(quantidades.get(0), quantidades);
     escolhaQuantidade.setTitle("Vender");
     escolhaQuantidade.setHeaderText(null);
     escolhaQuantidade.setContentText("Quantidade de " + nomeItem + " (você tem " + disponivel + "):");

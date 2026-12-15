@@ -22,8 +22,8 @@ public class ForgeiroController {
      public static final int ROCHAS_PARA_FORJAR = 3;
      public static final int MADEIRA_PARA_FORJAR = 10;
      public static final double PRECO_MADEIRA = 1.0;
-     public static final int MADEIRA_COMPRADA = 5;
-     public static final int PRECO_MADEIRA5 = 10;
+     public static final int MADEIRA_COMPRADA = 4;
+     public static final int PRECO_MADEIRA5 = 12;
      public static final int PRECO_ENCANTAMENTO = 200;
 
      ForgeiroDAO dao = new ForgeiroDAO();
@@ -32,7 +32,7 @@ public class ForgeiroController {
     }
    
    public void inserirforgeiro(String nome, double larp, String classe, int nivel, double velocidade,  double forca, double capacidade, double energia, String genero){
-    Forgeiro forgeiro = new Forgeiro(nome, larp, classe, nivel, forca, velocidade, capacidade, energia, genero);
+    Forgeiro forgeiro = new Forgeiro(nome, larp, classe, nivel, velocidade, forca, capacidade, energia, genero);
     
         
            try {
@@ -107,7 +107,6 @@ public class ForgeiroController {
         }
     }
 
-    /** Preço da poção mágica para o personagem: (10 * nível) - velocidade; -1 se não achar. */
     public double custoPocao(int idForgeiro){
         try{
             return dao.custoPocao(idForgeiro);
@@ -177,30 +176,7 @@ public class ForgeiroController {
             System.out.println(e);
         } 
 }
-    public void uparf(int id, int nivel){
-        Forgeiro forgeiro = new Forgeiro (nivel, id);
-        try{
-        dao.uparforgeiro(forgeiro);
-        }catch(SQLException e) {
-            System.out.println(e);
-        } 
-    }
-    public void uparl(int id, int nivel){
-        Forgeiro forgeiro = new Forgeiro (nivel, id);
-        try{
-        dao.uparlenhador(forgeiro);
-        }catch(SQLException e) {
-            System.out.println(e);
-        } 
-    }
-    public void uparm(int id, int nivel){
-        Forgeiro forgeiro = new Forgeiro (nivel, id);
-        try{
-        dao.uparminerador(forgeiro);
-        }catch(SQLException e) {
-            System.out.println(e);
-        } 
-    }
+    
     public boolean pagarAluguel(int idForgeiro, double valor) {
     try {
         return dao.pagarAluguel(idForgeiro, valor);

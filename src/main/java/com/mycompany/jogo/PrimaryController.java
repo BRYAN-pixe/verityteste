@@ -19,10 +19,9 @@ public class PrimaryController {
     }
     @FXML
     private void switchToCavernas() throws IOException {
-        App.encerrarExpedicao();
-        App.cavernaSelecionada = null;
-        App.cavernasDisponiveis = Cavernas.sortearTres();
-        App.setRoot("cavernas");
+        // no menu inicial não há partida: abre só o catálogo (somente leitura)
+        App.origemCatalogoCavernas = "inicio";
+        App.setRoot("catalogo-cavernas");
     }
         @FXML
     private void switchtMine() throws IOException {
@@ -35,6 +34,10 @@ public class PrimaryController {
      
     }
     @FXML public void initialize() {
+        // o menu inicial é "sem partida": nada de personagem ativo
+        App.personagem = null;
+        App.equipamento = null;
+        App.encerrarExpedicao();
         if (batalha.listarNomes().isEmpty()) {
             controller1.insPedra();
             controller1.insFerro();

@@ -52,6 +52,14 @@ public static final int ANDAR_GENO = 11;
     andar = 1;
 }
 
+/** Dados mostrados na tela "pego" (fim de jogo por aluguel atrasado). */
+public static String pegoNome = "";
+public static int pegoDia = 0;
+public static int pegoValor = 0;
+
+/** Tela para onde o catálogo de cavernas volta ("inicio" ou "cavernas"). */
+public static String origemCatalogoCavernas = "cavernas";
+
 public static void reiniciarJogo() {
     encerrarExpedicao();
     equipamento = null;
@@ -74,9 +82,17 @@ public static void sairDaCaverna() throws IOException {
     visitasCaverna++;
     dia++;
 
-    if (!cobrarAluguel()) {          // não conseguiu pagar: fim de jogo
+    if (!cobrarAluguel()) {          // não conseguiu pagar: o personagem é pego e excluído
+        pegoNome = personagem == null ? "O personagem" : personagem.getNome();
+        pegoDia = dia;
+        pegoValor = 1 * dia;
+        int idPego = personagem == null ? -1 : personagem.getId();
         reiniciarJogo();
-        setRoot("inicio");
+        if (idPego >= 0) {
+            new ForgeiroController().deletarforgeiro(idPego);
+        }
+        personagem = null;
+        setRoot("pego");
         return;
     }
     salvarDia();                     // só salva depois de pagar o aluguel
@@ -93,14 +109,13 @@ private static boolean cobrarAluguel() {
 
     boolean pagou = new ForgeiroController().pagarAluguel(personagem.getId(), valor);
 
-    Alert aviso = new Alert(pagou ? AlertType.INFORMATION : AlertType.ERROR);
-    aviso.setTitle(pagou ? "Aluguel pago" : "FIM DE JOGO");
-    aviso.setHeaderText(null);
-    aviso.setContentText(pagou
-            ? "Dia " + dia + ": você pagou " + texto + " de aluguel."
-            : "Dia " + dia + ": você não conseguiu pagar o aluguel de " + texto
-              + ".\nVocê perdeu o jogo!");
-    aviso.showAndWait();
+    if (pagou) {
+        Alert aviso = new Alert(AlertType.INFORMATION);
+        aviso.setTitle("Aluguel pago");
+        aviso.setHeaderText(null);
+        aviso.setContentText("Dia " + dia + ": você pagou " + texto + " de aluguel.");
+        aviso.showAndWait();
+    }
     return pagou;
 }
 

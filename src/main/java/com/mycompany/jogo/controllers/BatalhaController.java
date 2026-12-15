@@ -33,10 +33,10 @@ public class BatalhaController {
     }
 
     public static final int CUSTO_GOLPE = 8;
-    public static final int VIDA_ARVORE = 50;
+    public static final int VIDA_ARVORE = 60;
     public static final int CUSTO_ARVORE = 2;
     public static final int VIDA_ESCAVACAO = 80;
-    public static final int VIDA_GENO = 300;
+    public static final int VIDA_GENO = 400;
     public static final int DUREZA_GENO = 11;
 
     private boolean geno;

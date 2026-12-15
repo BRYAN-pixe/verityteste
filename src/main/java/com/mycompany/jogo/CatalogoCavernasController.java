@@ -64,6 +64,7 @@ public class CatalogoCavernasController {
 
     @FXML
     private void voltar() throws IOException {
-        App.setRoot("cavernas");
+        // do menu inicial volta ao menu; de dentro da partida volta às cavernas
+        App.setRoot(App.personagem == null ? "inicio" : App.origemCatalogoCavernas);
     }
 }

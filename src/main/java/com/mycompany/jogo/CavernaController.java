@@ -63,6 +63,10 @@ public class CavernaController {
     }
 
     private void entrar(Caverna caverna) {
+        if (App.personagem == null) {
+            lblAviso.setText("Escolha um personagem em NOVO JOGO antes de entrar numa caverna.");
+            return;
+        }
         try {
             VilaController vila = new VilaController();
             if (!vila.escolherEquipamento("picareta", "Qual picareta você quer usar?")) return;
@@ -75,14 +79,16 @@ public class CavernaController {
 
     @FXML
     private void abrirCatalogo() throws IOException {
+        App.origemCatalogoCavernas = "cavernas";
         App.setRoot("catalogo-cavernas");
     }
 
     @FXML
     private void voltar() throws IOException {
-        App.encerrarExpedicao();
-        App.sairDaCaverna();
-        App.visitasCaverna++;
-        App.setRoot("vila");
+        if (App.personagem == null) {      // sem partida: volta ao menu
+            App.setRoot("inicio");
+            return;
+        }
+        App.sairDaCaverna();   // passa o dia, cobra o aluguel e abre a vila (ou a tela "pego")
     }
 }
